@@ -1,0 +1,93 @@
+'use client';
+
+import React, { useState } from 'react';
+
+interface UsernameFormProps {
+  onSubmit: (username: string) => void;
+}
+
+export default function UsernameForm({ onSubmit }: UsernameFormProps) {
+  const [username, setUsername] = useState('');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (username.trim()) {
+      onSubmit(username.trim());
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="w-full max-w-md mx-auto">
+      <div className="hand-drawn-border bg-white p-6 md:p-8 rotate-[-0.5deg]">
+        <label 
+          htmlFor="username" 
+          className="block font-hand text-xl md:text-2xl font-semibold text-black sketchy-text mb-4"
+        >
+          Enter GitHub Username
+        </label>
+        
+        <div className="space-y-4">
+          <input
+            id="username"
+            type="text"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="octocat"
+            className="
+              w-full
+              hand-drawn-border
+              border-2
+              bg-white
+              px-4
+              py-3
+              font-sketch
+              text-base
+              md:text-lg
+              text-black
+              placeholder-gray-400
+              focus:outline-none
+              focus:ring-2
+              focus:ring-black
+              focus:ring-offset-2
+              transition-all
+              duration-200
+            "
+            required
+          />
+          
+          <button
+            type="submit"
+            className="
+              w-full
+              hand-drawn-border
+              bg-black
+              text-white
+              px-6
+              py-3
+              font-hand
+              text-xl
+              md:text-2xl
+              font-bold
+              sketchy-text
+              transition-all
+              duration-300
+              hover:bg-gray-800
+              hover:shadow-[4px_4px_0_0_#1a1a1a,6px_6px_0_0_rgba(26,26,26,0.1)]
+              hover:-translate-y-1
+              hover:-translate-x-1
+              focus:outline-none
+              focus:ring-2
+              focus:ring-offset-2
+              focus:ring-black
+              active:translate-y-0
+              active:translate-x-0
+            "
+          >
+            View Wrapped
+          </button>
+        </div>
+      </div>
+    </form>
+  );
+}
+
