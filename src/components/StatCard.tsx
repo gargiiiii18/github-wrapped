@@ -10,7 +10,7 @@ interface StatCardProps {
 export default function StatCard({ 
   children, 
   className = '', 
-  size = 'medium',
+  size = 'large',
   title 
 }: StatCardProps) {
   const sizeClasses = {
