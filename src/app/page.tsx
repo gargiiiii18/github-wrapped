@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import UsernameForm from '@/components/UsernameForm';
+import Footer from '@/components/Footer';
 
 export default function Home() {
   const router = useRouter();
@@ -36,23 +37,19 @@ export default function Home() {
 
         {/* Decorative Elements - Hand-drawn style */}
         <div className="flex justify-center gap-4 md:gap-6 flex-wrap mt-12 md:mt-16">
-          <div className="hand-drawn-border border-2 bg-gray-50 p-4 rotate-[2deg] w-24 h-24 md:w-32 md:h-32 flex items-center justify-center">
+          <div className="hand-drawn-border border-2 bg-gray-50 p-4 rotate-2 w-24 h-24 md:w-32 md:h-32 flex items-center justify-center">
             <span className="font-hand text-3xl md:text-4xl">📊</span>
           </div>
           <div className="hand-drawn-border border-2 bg-gray-50 p-4 rotate-[-1.5deg] w-24 h-24 md:w-32 md:h-32 flex items-center justify-center">
             <span className="font-hand text-3xl md:text-4xl">🔥</span>
           </div>
-          <div className="hand-drawn-border border-2 bg-gray-50 p-4 rotate-[1deg] w-24 h-24 md:w-32 md:h-32 flex items-center justify-center">
+          <div className="hand-drawn-border border-2 bg-gray-50 p-4 rotate-1 w-24 h-24 md:w-32 md:h-32 flex items-center justify-center">
             <span className="font-hand text-3xl md:text-4xl">💻</span>
           </div>
         </div>
 
         {/* Footer */}
-        <footer className="mt-12 md:mt-16">
-          <p className="font-sketch text-sm md:text-base text-gray-500">
-            Made with ❤️ and lots of commits
-          </p>
-        </footer>
+      <Footer/>
       </div>
     </div>
   );
