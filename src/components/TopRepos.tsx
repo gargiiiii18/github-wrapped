@@ -1,21 +1,9 @@
 "use client"
+import { topRepo } from '../../types/githubRepo';
 import StatCard from './StatCard';
-import { useWrapped } from '@/app/contexts/ApiDataContext';
 
-export default function TopRepos() {
+export default function TopRepos({top5Repos} : {top5Repos? : topRepo[]}) {
   // TODO: Replace with real data from API
-  const topRepos = [
-    { name: 'awesome-project', commits: 234, stars: 45 },
-    { name: 'my-app', commits: 189, stars: 32 },
-    { name: 'learning-repo', commits: 156, stars: 12 },
-  ]; // Placeholder
-
-  const {wrappedData} = useWrapped();
-
-  const top5Repos = wrappedData?.top5Repos2025;
-
-  console.log(top5Repos);
-  
 
   return (
     <StatCard 
@@ -34,14 +22,15 @@ export default function TopRepos() {
                 {repo.name}
               </h4>
               <span className="font-sketch text-sm text-gray-600">
-                {/* ⭐ {repo.stars} */}
+                ⭐ {repo.stars}
               </span>
             </div>
             <p className="font-sketch text-sm md:text-base text-gray-700">
-              {repo.commits} commits
+              { repo.commits} commits
             </p>
           </div>
         ))}
+        
         {/* TODO: Add "View All" link when data is available */}
       </div>
     </StatCard>
