@@ -1,13 +1,9 @@
 import StatCard from './StatCard';
+import { apiData } from '../../types/githubRepo';
 
-export default function PRStats() {
+export default function PRStats({prStats}: {prStats? : Partial<apiData["prData"]>}) {
   // TODO: Replace with real data from API
-  const stats = {
-    opened: 23,
-    merged: 18,
-    reviewed: 45,
-    comments: 156,
-  }; // Placeholder
+
 
   return (
     <StatCard 
@@ -18,7 +14,7 @@ export default function PRStats() {
       <div className="grid grid-cols-2 gap-4">
         <div className="text-center">
           <div className="font-hand text-3xl md:text-4xl font-bold text-black sketchy-text">
-            {stats.opened}
+            {prStats?.prsOpened}
           </div>
           <div className="font-sketch text-xs md:text-sm text-gray-600 mt-1">
             Opened
@@ -26,7 +22,7 @@ export default function PRStats() {
         </div>
         <div className="text-center">
           <div className="font-hand text-3xl md:text-4xl font-bold text-black sketchy-text">
-            {stats.merged}
+            {prStats?.prsMerged}
           </div>
           <div className="font-sketch text-xs md:text-sm text-gray-600 mt-1">
             Merged
@@ -34,7 +30,7 @@ export default function PRStats() {
         </div>
         <div className="text-center">
           <div className="font-hand text-3xl md:text-4xl font-bold text-black sketchy-text">
-            {stats.reviewed}
+            {prStats?.prsReview}
           </div>
           <div className="font-sketch text-xs md:text-sm text-gray-600 mt-1">
             Reviewed
@@ -42,7 +38,7 @@ export default function PRStats() {
         </div>
         <div className="text-center">
           <div className="font-hand text-3xl md:text-4xl font-bold text-black sketchy-text">
-            {stats.comments}
+            {prStats?.prsReviewComments}
           </div>
           <div className="font-sketch text-xs md:text-sm text-gray-600 mt-1">
             Comments
