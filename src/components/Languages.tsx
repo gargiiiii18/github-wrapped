@@ -1,38 +1,47 @@
 "use client"
+import { langStat } from '../../types/githubRepo';
 import StatCard from './StatCard';
+import languages from '../data/LanguageColors.json'
 
-export default function Languages() {
+type languagesType = Record<string, string>;
+const languageColors = languages as languagesType;
+
+export default function Languages({langMap} : {langMap? : langStat[]}) {
   // TODO: Replace with real data from API
-  const languages = [
-    { name: 'TypeScript', percentage: 45, color: '#3178c6' },
-    { name: 'JavaScript', percentage: 30, color: '#f7df1e' },
-    { name: 'Python', percentage: 15, color: '#3776ab' },
-    { name: 'CSS', percentage: 10, color: '#1572b6' },
-  ]; // Placeholder
+  // const languages = [
+  //   { name: 'TypeScript', percentage: 45, color: '#3178c6' },
+  //   { name: 'JavaScript', percentage: 30, color: '#f7df1e' },
+  //   { name: 'Python', percentage: 15, color: '#3776ab' },
+  //   { name: 'CSS', percentage: 10, color: '#1572b6' },
+  // ]; // Placeholder
+
+  const getColor = (langName: string) : string => {
+    return languageColors[langName];
+  }
 
   return (
     <StatCard 
       size="medium" 
       title="Languages"
-      className="rotate-[1deg]"
+      className="rotate-1"
     >
       <div className="space-y-4">
-        {languages.map((lang, index) => (
+        {langMap?.map((language, index) => (
           <div key={index} className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-hand text-lg md:text-xl font-semibold text-black sketchy-text">
-                {lang.name}
+                {language.lang}
               </span>
               <span className="font-sketch text-sm md:text-base text-gray-700">
-                {lang.percentage}%
+                {language.percent}%
               </span>
             </div>
             <div className="hand-drawn-border bg-gray-200 h-6 border-2 overflow-hidden">
               <div
                 className="h-full transition-all duration-500"
                 style={{
-                  width: `${lang.percentage}%`,
-                  backgroundColor: lang.color,
+                  width: `${language.percent}%`,
+                  backgroundColor: `${getColor(language.lang) || '#3178c6'}`,
                 }}
               />
             </div>
