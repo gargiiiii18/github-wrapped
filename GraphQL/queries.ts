@@ -57,3 +57,25 @@ query($username: String!) {
 }
 `;
 
+export const QUERY_CONTRIBUTION_CALENDAR = `
+  query ContributionCalendar($username: String!, $from: DateTime!, $to: DateTime!) {
+    user(login: $username) {
+      contributionsCollection(from: $from, to: $to) {
+        totalCommitContributions
+        contributionCalendar {
+          totalContributions
+          weeks {
+            contributionDays {
+              date
+              contributionCount
+              color
+              weekday
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+
