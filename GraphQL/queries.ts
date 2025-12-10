@@ -63,7 +63,6 @@ export const QUERY_CONTRIBUTION_CALENDAR = `
       contributionsCollection(from: $from, to: $to) {
         totalCommitContributions
         contributionCalendar {
-          totalContributions
           weeks {
             contributionDays {
               date
