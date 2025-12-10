@@ -14,20 +14,20 @@ import { apiData } from "../../../types/githubRepo"
         const[wrappedData, setWrappedData] = useState<apiData | null>(null);
 
 
-    useEffect(() => {
-     const fetchWrappedData = async() => {
-         try {
-            const response = await fetch("/api/wrapped")
-            if(response.ok){
-                const userWrappedData = await response.json();
-                setWrappedData(userWrappedData);
-            }
-         } catch (error) {
-            console.log(error);
-         }
-     } 
-     fetchWrappedData();
-    }, []);
+    // useEffect(() => {
+    //  const fetchWrappedData = async() => {
+    //      try {
+    //         const response = await fetch("/api/wrapped")
+    //         if(response.ok){
+    //             const userWrappedData = await response.json();
+    //             setWrappedData(userWrappedData);
+    //         }
+    //      } catch (error) {
+    //         console.log(error);
+    //      }
+    //  } 
+    //  fetchWrappedData();
+    // }, []);
 
     
     // console.log(wrappedData);
