@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { GitHubRepo, topRepo, commitData, apiData, contributionWeek, contributionDay, contributionsGraph } from "../../../../types/githubRepo";
+import { GitHubRepo, topRepo, commitData, contributionWeek, contributionDay, contributionsGraph } from "../../../../types/githubRepo";
 import { QUERY_CONTRIBUTION_CALENDAR, QUERY_CONTRIBUTIONS, QUERY_PRS, QUERY_USERPROFILE } from "../../../../GraphQL/queries";
 
 export async function fetchTop5Repos2025(username: string, githubToken: string | undefined){
@@ -113,7 +113,6 @@ const topRepos2025 = await Promise.all(
 }
 
 export async function fetchUserProfile(username: string, githubToken: string | undefined){
-    try {
        const res = await fetch("https://api.github.com/graphql", {
         method: 'POST',
         headers: {
@@ -126,18 +125,27 @@ export async function fetchUserProfile(username: string, githubToken: string | u
         }),
     }); 
 
+    if(!res.ok){
+        const err = new Error("USER_NOT_FOUND");
+        (err as any).code = 404;
+        throw err;
+    }
+
     const userData = await res.json();
+    // console.log(userData);
+    
+
+    if(!userData || userData.data?.user == null){
+        const err = new Error("USER_NOT_FOUND");
+        (err as any).code = 404;
+        throw err;
+    }
 
     // console.log(JSON.stringify(userData, null, 2));
     return {
         userName: userData.data.user.name,
         userLogin: userData.data.user.login,
         userPfpUrl: userData.data.user.avatarUrl
-    }
-    
-
-    } catch (error) {
-        throw new Error("GraphQL query failed");   
     }
 }
 
@@ -232,7 +240,7 @@ export async function getContributionsGraph(username: string, githubToken: strin
     const calendar = contributionsGraphData.data.user.contributionsCollection.contributionCalendar;
 
     const contributionsGraph : contributionsGraph = {
-        totalContributions: calendar.totalCommitContributions,
+        // totalContributions: calendar.totalCommitContributions,
         weeks: calendar.weeks.map((week: contributionWeek) => ({
             contributionDays: week.contributionDays.map((day: contributionDay) => ({
                 date: day.date,
@@ -252,173 +260,60 @@ export async function getContributionsGraph(username: string, githubToken: strin
     }
 }
 
-export async function GET(req: NextRequest) {
-    const githubToken = process.env.GITHUB_PAT;
-
-    const username = "gargiiiii18";
-    const {userName, userLogin, userPfpUrl} = await fetchUserProfile(username, githubToken)
-    const {totalContributions} = await fetchTotalContributions(username, githubToken);
-    const {top5Repos2025, totalStarsEarned, sortedLangMap} = await fetchTop5Repos2025(username, githubToken);
-    const contributionsGraph = await getContributionsGraph(username, githubToken);
-    // const totalContributions = userStats.
-    const {prsOpened, prsMerged, prsReview, prsReviewComments} = await fetchPRData(username, githubToken);
-
-    return NextResponse.json({status: 200, message: "Data fetched", 
-            // repos2025: repos2025,
-            // topRepos2025: topRepos2025,
-            top5Repos2025: top5Repos2025,
-            totalStarsEarned: totalStarsEarned,
-            userPfpUrl: userPfpUrl,
-            userName: userName,
-            userLogin: userLogin,
-            totalContributions: totalContributions,
-            prData: {
-                prsOpened,
-                prsMerged,
-                prsReview,
-                prsReviewComments
-            },
-            langMap: sortedLangMap,
-            contributionsGraph
-        });
-
-}
-
-
 export function parseLinkHeaderForTotalCommits(link: string) : Number{
     const match = link.match(/&page=(\d+)>; rel="last"/);
     return match ? parseInt(match[1]) : 1;
 }
 
-export function longestStreakCalculator(dates: string[]) : Number{
-    if(dates.length == 0) return 0;
 
-     let longest = 1;
-     let current = 1;
+export async function GET(req: NextRequest) {
+    try {
+        const githubToken = process.env.GITHUB_PAT;
+        const {searchParams} = new URL(req.url);
+        
+        const username = searchParams.get('user');
 
-     for(let i=1; i<dates.length; i++){
-        const prev = dates[i-1];
-        const curr = dates[i];
-
-        const diff: number = (new Date(curr).getTime() - new Date(prev).getTime())/(1000*60*60*24);
-
-        if(diff === 1){
-            current++;
-            longest = Math.max(longest, current);
-        } else{
-            current = 1;
+        if(!username){
+            return NextResponse.json({error: "No username Provided"}, {status: 404});
         }
-     }
-     return longest;
+        
+        const userDetails = await fetchUserProfile(username, githubToken);
+
+        const {userName, userLogin, userPfpUrl} =  userDetails;
+
+
+        const {totalContributions} = await fetchTotalContributions(username, githubToken);
+        const {top5Repos2025, totalStarsEarned, sortedLangMap} = await fetchTop5Repos2025(username, githubToken);
+        const contributionsGraph = await getContributionsGraph(username, githubToken);
+        // const totalContributions = userStats.
+        const {prsOpened, prsMerged, prsReview, prsReviewComments} = await fetchPRData(username, githubToken);
+
+        return NextResponse.json({status: 200, message: "Data fetched", 
+                // repos2025: repos2025,
+                // topRepos2025: topRepos2025,
+                top5Repos2025: top5Repos2025,
+                totalStarsEarned: totalStarsEarned,
+                userPfpUrl: userPfpUrl,
+                userName: userName,
+                userLogin: userLogin,
+                totalContributions: totalContributions,
+                prData: {
+                    prsOpened,
+                    prsMerged,
+                    prsReview,
+                    prsReviewComments
+                },
+                langMap: sortedLangMap,
+                contributionsGraph
+            });
+    } catch (error: any) {
+        console.log(error);
+        if(error.message === "USER_NOT_FOUND"){
+            return NextResponse.json({error: "User does not exist"}, {status: 404});
+        }
+        return NextResponse.json({error: "Failed to fetch user data"}, {status: 500});
+    }
 }
 
 
-// export async function GET(req: NextRequest){
-//     const githubToken = process.env.GITHUB_PAT;
 
-//     const username = "gargiiiii18"
-//     // const username = req.nextUrl.searchParams.get("username");
-//     try {
-
-//         const userData = await fetch(`https://api.github.com/users/${username}`, {
-//             headers: {
-//                 "Authorization": `Bearer ${githubToken}`,
-//                 "Accept": "application/vnd.github+json"
-//             } 
-//         });
-
-//         const userInfo = await userData.json();
-
-//         // console.log(userInfo);
-
-//         const userPfpUrl = userInfo.avatar_url;
-//         const userName = userInfo.name;
-//         const userLogin = userInfo.login;
-
-//         const res = await fetch(`https://api.github.com/users/${username}/repos?per_page=100&sort=updated`, {
-//             headers: {
-//                 "Authorization": `Bearer ${githubToken}`,
-//                 "Accept": "application/vnd.github+json"
-//             }
-//         });
-
-//         const repoData = await res.json();
-
-//         const repos2025 = await repoData.filter((repo: { pushed_at: string | Date; updated_at: string | Date; }) => (new Date(repo.pushed_at) > new Date('2025-01-01') && new Date(repo.pushed_at) <= new Date('2025-12-31')) || (new Date(repo.updated_at) >= new Date('2025-01-01') && new Date(repo.updated_at) <= new Date('2025-12-31')));
-
-
-//         // const reposCreated2025 = await repoData.filter((repo: { created_at: string | Date; updated_at: string | Date; }) => (new Date(repo.created_at) >= new Date('2025-01-01') && new Date(repo.created_at) <= new Date('2025-12-31')));
-//         const allCommitDates : string[] = [];
-        
-//         const topRepos2025 = await Promise.all(
-
-//             repos2025.map(async (repo: GitHubRepo) => {
-//                 const res = await fetch(`https://api.github.com/repos/${username}/${repo.name}/commits?author=${username}&since=2025-01-01T00:00:00Z&until=2025-12-31T23:59:59Z&per_page=1`,
-//                     {
-//                         headers: {
-//                             "Authorization": `Bearer ${githubToken}`,
-//                             "Accept": "application/vnd.github+json"
-//                         },
-//                     }
-//                 );
-
-//                 const commitsData : commitData[] = await res.json();
-       
-//                 // const commit = commitsData.
-//                 // console.log(commitsData);
-                
-
-//                 commitsData.forEach(dataItem => {
-//                     // console.log(dataItem.commit.author.date);
-                    
-//                     allCommitDates.push(dataItem.commit.author.date);
-//                 });
-
-//                 // console.log(allCommitDates);
-                
-//                 const total = res.headers.get("link") ? parseLinkHeaderForTotalCommits(res.headers.get("link")!) : commitsData.length;
-
-//                 // allCommitDates.push(repo.)
-
-//                 return { 
-//                     name: repo.name,
-//                     commits: total,
-//                     description: repo.description
-//                 }
-//             })
-//         )
-
-//         // console.log(allCommitDates);
-//         const formattedAllDates = allCommitDates.map(d => d.split("T")[0]);
-
-//         // console.log(formattedAllDates);
-        
-//         // const uniqueDates = Array.from(new Set(formattedAllDates));
-//         // uniqueDates.sort();
-
-//         // console.log(uniqueDates);
-        
-
-//         //GRAPHQL PART TESTING
-//         const userStats = await getUserStats("gargiiiii18", githubToken);
-
-//         const totalCommits = topRepos2025.reduce((sum, repo) => sum + repo.commits, 0);
-
-//         // console.log(repos2025);
-
-//         const top5Repos2025 = topRepos2025.sort((a : topRepo, b : topRepo) => b.commits - a.commits).slice(0, 5);
-
-//         return NextResponse.json({status: 200, message: "Data fetched", 
-//             // repos2025: repos2025,
-//             topRepos2025: topRepos2025,
-//             top5Repos2025: top5Repos2025,
-//             userPfpUrl: userPfpUrl,
-//             userName: userName,
-//             userLogin: userLogin,
-//             totalCommits: totalCommits
-//         });
-        
-//     } catch (error) {
-//         console.log(error);
-//     }
-// }
