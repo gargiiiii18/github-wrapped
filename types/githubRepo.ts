@@ -223,7 +223,7 @@ export type contributionWeek = {
 }
 
 export type contributionsGraph = {
-  totalContributions: number;
+  // totalContributions: number;
   weeks: contributionWeek[];
 }
 
