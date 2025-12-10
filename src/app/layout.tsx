@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Caveat, Kalam } from "next/font/google";
 import "./globals.css";
-import { ApiDataContextProvider } from "./contexts/ApiDataContext";
+import { Toaster } from "react-hot-toast";
 
 const caveat = Caveat({
   variable: "--font-caveat",
@@ -30,9 +30,8 @@ export default function RootLayout({
       <body
         className={`${caveat.variable} ${kalam.variable} antialiased`}
       >
-        <ApiDataContextProvider>
+        <Toaster position="top-center"/>
         {children}
-        </ApiDataContextProvider>
       </body>
     </html>
   );
