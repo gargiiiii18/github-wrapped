@@ -1,13 +1,14 @@
 'use client';
 import { useWrapped } from '@/app/contexts/ApiDataContext';
 import React from 'react';
+import { contributionsGraph } from '../../types/githubRepo';
 
 
-export default function TilesGraph() {
+export default function TilesGraph({contributionsGraph} : {contributionsGraph? : contributionsGraph}) {
 
-  const { wrappedData } = useWrapped();
+  // const { wrappedData } = useWrapped();
 
-  const contributionsGraph = wrappedData?.contributionsGraph;
+  // const contributionsGraph = wrappedData?.contributionsGraph;
 
   // TODO: Replace with real contribution data from API
   // This creates a placeholder grid similar to GitHub's contribution graph
@@ -47,7 +48,7 @@ export default function TilesGraph() {
   const graphWeeks = contributionsGraph?.weeks ?? [];
 
   return (
-    <div className="w-full mt-8 md:mt-12">
+    <div className="w-full md:mt-12">
       <div className="hand-drawn-border bg-white p-6 md:p-8 border-3">
         <h2 className="font-hand text-3xl md:text-4xl font-bold mb-6 sketchy-text text-black text-center">
           Contribution Graph
