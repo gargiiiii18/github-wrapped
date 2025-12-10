@@ -11,6 +11,7 @@ import { useWrapped } from '../contexts/ApiDataContext';
 import { apiData } from '../../../types/githubRepo';
 import { useState, useRef, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
+import LoadingScreen from '@/components/LoadingScreen';
 
   // interface ApIDataContextType {
   //       wrappedData : apiData | null;
@@ -61,6 +62,7 @@ const[wrappedData, setWrappedData] = useState<apiData | null>(null);
   const [currentSlide, setCurrentSlide] = useState(0);
   const totalSlides = 6;
 
+
   const scrollToSlide = (index: number) => {
     if (carouselRef.current) {
       const slideWidth = carouselRef.current.clientWidth;
@@ -101,7 +103,17 @@ const[wrappedData, setWrappedData] = useState<apiData | null>(null);
     }
   };
 
+  if(!wrappedData){
+    return(
+      <LoadingScreen messages={["Packing your Data", "Cooking your Data", "Unwrapping your Data"]}/>
+    )
+  }
+
   return (
+    // {!wrappedData && 
+
+    //   <LoadingScreen/>
+    // }
     <div className="min-h-screen bg-[#fefefe] flex flex-col">
       {/* Fixed Header */}
       <header className="text-center mt-4 py-4 md:py-6 px-4 shrink-0">

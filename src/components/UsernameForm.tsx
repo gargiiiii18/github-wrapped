@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import toast, {Toaster} from 'react-hot-toast';
+import LoadingScreen from '@/components/LoadingScreen';
 
 interface UsernameFormProps {
   onSubmit: (username: string) => void;
@@ -12,6 +13,7 @@ export default function UsernameForm({ onSubmit }: UsernameFormProps) {
 
   const router = useRouter();
   const [username, setUsername] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async(e: React.FormEvent) => {
     e.preventDefault();
@@ -23,7 +25,10 @@ export default function UsernameForm({ onSubmit }: UsernameFormProps) {
     if (!cleanUsername) {
       toast.error("No username provided");
       setUsername("");
+      return;
     }
+
+    setLoading(true);
 
       try {
         console.log("hi");
@@ -34,16 +39,21 @@ export default function UsernameForm({ onSubmit }: UsernameFormProps) {
           const data = await res.json();
           toast.error(data.error || "User does not exist");
           setUsername("");
+          setLoading(false);
           return;
         }
         router.push(`/wrapped?user=${cleanUsername}`);
       } catch (error) {
         toast.error("Something went wrong. Please try again later");
+        setLoading(false);
       }
   };
 
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-md mx-auto">
+      {loading && 
+        <LoadingScreen messages={["Calling Mona the Octocat", "Asking for your name", "Noting your Data"]}/>
+      }
       <div className="hand-drawn-border bg-white p-6 md:p-8 rotate-[-0.5deg]">
         <label 
           htmlFor="username" 
