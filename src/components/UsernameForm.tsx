@@ -1,19 +1,45 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
+import toast, {Toaster} from 'react-hot-toast';
 
 interface UsernameFormProps {
   onSubmit: (username: string) => void;
 }
 
 export default function UsernameForm({ onSubmit }: UsernameFormProps) {
+
+  const router = useRouter();
   const [username, setUsername] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async(e: React.FormEvent) => {
     e.preventDefault();
-    if (username.trim()) {
-      onSubmit(username.trim());
+
+    const cleanUsername = username.trim();
+    console.log(cleanUsername);
+    
+
+    if (!cleanUsername) {
+      toast.error("No username provided");
+      setUsername("");
     }
+
+      try {
+        console.log("hi");
+        
+        const res = await fetch(`/api/wrapped?user=${cleanUsername}`);
+
+        if(!res.ok){
+          const data = await res.json();
+          toast.error(data.error || "User does not exist");
+          setUsername("");
+          return;
+        }
+        router.push(`/wrapped?user=${cleanUsername}`);
+      } catch (error) {
+        toast.error("Something went wrong. Please try again later");
+      }
   };
 
   return (
@@ -61,7 +87,7 @@ export default function UsernameForm({ onSubmit }: UsernameFormProps) {
               w-full
               hand-drawn-border
               bg-black
-              text-white
+              text-black
               px-6
               py-3
               font-hand
