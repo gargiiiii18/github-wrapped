@@ -97,3 +97,13 @@ body {
   border-radius: 3px 5px 4px 3px;
   pointer-events: none;
 }
+
+/* Hide scrollbar for carousel */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
