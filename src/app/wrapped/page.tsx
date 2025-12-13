@@ -7,11 +7,13 @@ import MiscStats from '@/components/MiscStats';
 import TilesGraph from '@/components/TilesGraph';
 import Footer from '@/components/Footer';
 import ProfilePhoto from '@/components/ProfilePhoto';
-import { useWrapped } from '../contexts/ApiDataContext';
 import { apiData } from '../../../types/githubRepo';
 import { useState, useRef, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import LoadingScreen from '@/components/LoadingScreen';
+import toast from 'react-hot-toast';
+import FinalWrappedStory from '@/components/FinalWrappedStory';
+import DownloadImg from '@/components/DownloadImg';
 
   // interface ApIDataContextType {
   //       wrappedData : apiData | null;
@@ -24,6 +26,7 @@ export default function Wrapped() {
   const searchParams = useSearchParams();
 
 const[wrappedData, setWrappedData] = useState<apiData | null>(null);
+const [isLoading, setLoading] = useState(true);
 
   useEffect(() => {
      const fetchWrappedData = async() => {
@@ -31,32 +34,45 @@ const[wrappedData, setWrappedData] = useState<apiData | null>(null);
       const username = searchParams.get("user");
          try {
             const response = await fetch(`/api/wrapped?user=${username}`);
-            if(response.ok){
+
+            
                 const userWrappedData = await response.json();
+
+                if(!response.ok){
+                  toast.error(userWrappedData.error || "Failed to fetch user data");
+                  setLoading(false);
+                  return;
+                }
+
                 setWrappedData(userWrappedData);
-            }
+                setLoading(false);
+            
+            // if()
          } catch (error) {
+            toast.error("Something went wrong")
             console.log(error);
+         } finally{
+          setLoading(false);
          }
      } 
      fetchWrappedData();
-    }, []);
+    }, [searchParams]);
 
-  const userName = wrappedData?.userName;
-  const userLogin = wrappedData?.userLogin;
-  const userPfpUrl = wrappedData?.userPfpUrl;
-  const totalContributions = wrappedData?.totalContributions;
-  const top5Repos = wrappedData?.top5Repos2025;
+  const userName = wrappedData?.userName ?? null;
+  const userLogin = wrappedData?.userLogin ?? "";
+  const userPfpUrl = wrappedData?.userPfpUrl ?? "";
+  const totalContributions = wrappedData?.totalContributions ?? 0;
+  const top5Repos = wrappedData?.top5Repos2025 ?? [];
   const prStats = {
-    prsOpened: wrappedData?.prData.prsOpened,
-    prsMerged: wrappedData?.prData.prsMerged,
-    prsReview: wrappedData?.prData.prsReview,
-    prsReviewComments: wrappedData?.prData.prsReviewComments
+    prsOpened: wrappedData?.prData.prsOpened ?? 0,
+    prsMerged: wrappedData?.prData.prsMerged ?? 0,
+    prsReview: wrappedData?.prData.prsReview ?? 0,
+    prsReviewComments: wrappedData?.prData.prsReviewComments ?? 0
   }; 
-  const totalStarsEarned = wrappedData?.totalStarsEarned;
-  const langMap = wrappedData?.langMap;
+  const totalStarsEarned = wrappedData?.totalStarsEarned ?? 0;
+  const langMap = wrappedData?.langMap ?? [];
   // const longestStreak = wrappedData?.longestStreak;
-  const contributionsGraph = wrappedData?.contributionsGraph;
+  const contributionsGraph = wrappedData?.contributionsGraph ?? {weeks: []};
 
   const carouselRef = useRef<HTMLDivElement>(null);
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -110,15 +126,11 @@ const[wrappedData, setWrappedData] = useState<apiData | null>(null);
   }
 
   return (
-    // {!wrappedData && 
-
-    //   <LoadingScreen/>
-    // }
     <div className="min-h-screen bg-[#fefefe] flex flex-col">
       {/* Fixed Header */}
       <header className="text-center mt-4 py-4 md:py-6 px-4 shrink-0">
         <div className="flex items-center justify-center gap-4 md:gap-6 mb-2">
-          <ProfilePhoto userPfpUrl={userPfpUrl}/>
+          <ProfilePhoto userPfpUrl={userPfpUrl} dimSmall={20} dimMed={22} dimLarge={28}/>
           <h1 className="font-hand text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-black sketchy-text">
             {userName ? userName : userLogin}'s GitHub Wrapped
           </h1>
@@ -142,13 +154,13 @@ const[wrappedData, setWrappedData] = useState<apiData | null>(null);
           </div>
 
           {/* Slide 2: Top Repos */}
-          <div className="min-w-full h-full  snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-8">
-            <TopRepos top5Repos={top5Repos}/>
+          <div className="min-w-full h-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-8">
+            <TopRepos top5Repos={top5Repos} title='Top Repositories'/>
           </div>
 
           {/* Slide 3: Languages */}
           <div className="min-w-full h-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-8">
-            <Languages langMap={langMap}/>
+            <Languages langMap={langMap} title='Languages'/>
           </div>
 
           {/* Slide 4: Misc Stats */}
@@ -162,9 +174,20 @@ const[wrappedData, setWrappedData] = useState<apiData | null>(null);
           </div>
 
           {/* Slide 6: Tiles Graph */}
-          {/* <div className="min-w-full h-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-8">
-            <TilesGraph />
-          </div> */}
+          <div className="min-w-full h-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-8">
+            {/* <TilesGraph /> */}
+            <DownloadImg
+              userName={userName}
+              userLogin={userLogin}
+              userPfpUrl={userPfpUrl}
+              totalContributions={totalContributions}
+              prStats={prStats}
+              langMap={langMap}
+              totalStarsEarned={totalStarsEarned}
+              top5Repos={top5Repos}
+              contributionsGraph={contributionsGraph}
+            />
+          </div>
         </div>
 
         {/* Navigation Arrows - Desktop Only */}
@@ -207,8 +230,8 @@ const[wrappedData, setWrappedData] = useState<apiData | null>(null);
       </div>
 
       {/* Fixed Footer */}
-      <div className='m-5'>
-      <TilesGraph contributionsGraph={contributionsGraph}/>
+      <div className='m-5 '>
+      <TilesGraph contributionsGraph={contributionsGraph} size='full'/>
       </div>
       <Footer/>
     </div>
