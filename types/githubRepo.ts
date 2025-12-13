@@ -211,6 +211,23 @@ export type apiData = {
     contributionsGraph: contributionsGraph;
 }
 
+export type finalWrappedType = {
+  userName: string | null;
+  userLogin: string;
+  userPfpUrl: string;
+  totalContributions: number;
+  top5Repos: topRepo[];
+  langMap: langStat[];
+  totalStarsEarned: number;
+  prStats: {
+      prsOpened: number;
+      prsMerged: number;
+      prsReview: number;
+      prsReviewComments: number;
+  };
+  contributionsGraph: contributionsGraph;
+}
+
 export type contributionDay = {
   date: string;
   contributionCount: number;
