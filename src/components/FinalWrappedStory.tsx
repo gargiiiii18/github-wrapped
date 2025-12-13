@@ -43,14 +43,14 @@ const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
   return (
     <div
       id="final-wrapped-story"
-      className="w-full max-w-[1080px] h-full bg-[#fbfbfb] text-black overflow-hidden relative flex justify-center items-center flex-col font-sans selection:bg-none"
+      className="w-full max-w-[1080px] h-auto bg-[#fbfbfb] text-black overflow-hidden relative flex justify-center items-center flex-col font-sans selection:bg-none"
     >
 
       {/* Content Container - Compact Padding */}
-      <div className="flex flex-col w-full p-4 md:p-8 pt-16 relative z-10 items-center">
+      <div className="flex flex-col w-full p-4 md:p-8 pt-10 relative z-10 items-center">
 
         {/* 1. Header Section: Profile Photo + Name */}
-        <div className="flex flex-row items-center justify-start w-full gap-4 md:gap-6 mb-10 pl-2 md:pl-4 animate-fade-in">
+        <div className="flex flex-row items-center justify-start w-full gap-4 md:gap-6 mb-6 pl-2 md:pl-4 animate-fade-in">
           <div className="transform-gpu scale-[1.2] md:scale-[1.4] origin-center mx-2 relative">
             <ProfilePhoto userPfpUrl={userPfpUrl} dimLarge={24} dimMed={24} dimSmall={24} />
           </div>
@@ -170,7 +170,7 @@ const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
       </div>
 
       {/* 3. Graph Section: Bottom */}
-      <div className="w-full pb-12 relative z-10 flex flex-col items-center justify-center overflow-visible mt-auto px-4 animate-fade-in delay-300">
+      <div className="w-full pb-4 relative z-10 flex flex-col items-center justify-center overflow-visible mt-8 px-4 animate-fade-in delay-300">
         <div className="w-[180%] transform-gpu scale-[0.55] origin-top flex justify-center">
           <TilesGraph contributionsGraph={contributionsGraph} size="story" />
         </div>

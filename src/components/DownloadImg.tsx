@@ -29,10 +29,8 @@ const DownloadImg: React.FC<finalWrappedType> = ({
             quality: 1,
             pixelRatio: 2,
             width: 1080,
-            height: 1920,
-            style: { // Force layout to full story size during capture
+            style: {
                 width: "1080px",
-                height: "1920px",
                 maxWidth: "none",
                 maxHeight: "none",
                 transform: "none",
@@ -51,16 +49,13 @@ const DownloadImg: React.FC<finalWrappedType> = ({
         const imgUrl = await toJpeg(storyRef.current, {
             cacheBust: true,
             quality: 1,
-            // pixelRatio: 2,
-            // width: 1080,
-            // height: 1920,
-            // style: {
-            //     width: "1080px",
-            //     height: "1920px",
-            //     maxWidth: "none",
-            //     maxHeight: "none",
-            //     transform: "none",
-            // }
+            width: 1080,
+            style: {
+                width: "1080px",
+                maxWidth: "none",
+                maxHeight: "none",
+                transform: "none",
+            }
         });
 
         const link = document.createElement("a");
@@ -76,8 +71,14 @@ const DownloadImg: React.FC<finalWrappedType> = ({
     }
 
     return (
-        <div className="gap-4 p-4">
-            <div className="" ref={storyRef} >
+        <div className="relative flex justify-center items-center p-4 overflow-hidden">
+            {/* 
+                THE COMPONENT TO CAPTURE
+                - Must be fully rendered in DOM
+                - Must have real dimensions
+                - No visibility: hidden or display: none
+            */}
+            <div ref={storyRef} className="w-[1080px] h-auto bg-white shadow-2xl">
                 <FinalWrappedStory
                     userName={userName}
                     userLogin={userLogin}
@@ -91,16 +92,39 @@ const DownloadImg: React.FC<finalWrappedType> = ({
                 />
             </div>
 
-            <div className="flex gap-3">
-                <button onClick={downloadImgPng} className="hand-drawn-border p-2 bg-white">
-                    Download PNG
-                </button>
+            {/* 
+                THE COVER LAYER
+                - Absolute positioning to cover the component
+                - z-index higher than component
+                - Opaque background to hide the content visually
+                - Intercepts pointer events
+            */}
+            <div className="absolute inset-0 z-50 bg-[#fefefe] flex flex-col items-center justify-center gap-6">
 
-                <button onClick={downloadImgJpeg} className="hand-drawn-border p-2 bg-white">
-                    Download JPG
-                </button>
+                <h3 className="font-hand text-2xl md:text-3xl font-bold text-gray-800">
+                    Ready to Share!
+                </h3>
+
+                <div className="flex gap-4">
+                    <button
+                        onClick={downloadImgPng}
+                        className="py-3 px-6 bg-black text-white rounded-full font-bold hover:bg-gray-800 transition-colors shadow-lg flex items-center gap-2"
+                    >
+                        <span>Download PNG</span>
+                    </button>
+
+                    <button
+                        onClick={downloadImgJpeg}
+                        className="py-3 px-6 bg-white text-black border-2 border-black rounded-full font-bold hover:bg-gray-50 transition-colors shadow-lg flex items-center gap-2"
+                    >
+                        <span>Download JPG</span>
+                    </button>
+                </div>
+
+                <p className="font-sketch text-gray-500 text-sm">
+                    (High quality 1080x1920 capture)
+                </p>
             </div>
-
         </div>
     )
 }
