@@ -237,6 +237,7 @@ export type finalWrappedType = {
       longestStreak: number;
       startDate: string | null;
       endDate: string | null;
+      mostProductiveDay: string | null;
   };
 }
 
