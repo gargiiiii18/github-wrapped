@@ -209,6 +209,13 @@ export type apiData = {
     userLogin: string;
     langMap: langStat[];
     contributionsGraph: contributionsGraph;
+    streakStats: {
+      longestStreak: number;
+      startDate: string | null;
+      endDate: string | null;
+      highestContributionDate: string | null;
+      mostProductiveDay: string | null;
+  };
 }
 
 export type finalWrappedType = {
@@ -226,6 +233,11 @@ export type finalWrappedType = {
       prsReviewComments: number;
   };
   contributionsGraph: contributionsGraph;
+  streakStats: {
+      longestStreak: number;
+      startDate: string | null;
+      endDate: string | null;
+  };
 }
 
 export type contributionDay = {
