@@ -36,4 +36,3 @@ export default function LoadingScreen({messages} : LoadingScreenProps) {
     </div>
   );
 }
-
