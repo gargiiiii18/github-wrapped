@@ -6,7 +6,7 @@ import languages from '../data/LanguageColors.json'
 type languagesType = Record<string, string>;
 const languageColors = languages as languagesType;
 
-export default function Languages({langMap} : {langMap? : langStat[]}) {
+export default function Languages({langMap, title} : {langMap? : langStat[], title? : string}) {
   // TODO: Replace with real data from API
   // const languages = [
   //   { name: 'TypeScript', percentage: 45, color: '#3178c6' },
@@ -22,7 +22,7 @@ export default function Languages({langMap} : {langMap? : langStat[]}) {
   return (
     <StatCard 
       size="medium" 
-      title="Languages"
+      title={title || "Languages"}
       className="rotate-1"
     >
       <div className="space-y-4">
