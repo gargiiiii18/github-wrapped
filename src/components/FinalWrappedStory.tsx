@@ -21,6 +21,11 @@ interface FinalWrappedProps {
   langMap: langStat[];
   top5Repos: topRepo[];
   contributionsGraph: contributionsGraph;
+  streakStats: {
+      longestStreak: number;
+      startDate: string | null;
+      endDate: string | null;
+  };
 }
 
 const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
@@ -32,6 +37,7 @@ const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
   langMap,
   top5Repos,
   contributionsGraph,
+  streakStats
 }) => {
   return (
     <div
@@ -127,6 +133,7 @@ const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
                 <TopRepos top5Repos={top5Repos?.slice(0, 1)} title="Top Repository"/>
               </div>
             </div>
+
 
           </div>
         </div>

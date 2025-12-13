@@ -14,6 +14,7 @@ const DownloadImg: React.FC<finalWrappedType> = ({
     top5Repos,
     langMap,
     contributionsGraph,
+    streakStats
 }) => {
 
     const storyRef = useRef<HTMLDivElement>(null);
@@ -86,6 +87,7 @@ const DownloadImg: React.FC<finalWrappedType> = ({
                     top5Repos={top5Repos}
                     langMap={langMap}
                     contributionsGraph={contributionsGraph}
+                    streakStats={streakStats}
                 />
             </div>
 
