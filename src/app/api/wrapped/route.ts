@@ -266,6 +266,60 @@ export async function getContributionsGraph(username: string, githubToken: strin
     }
 }
 
+export function flattenContributionGraph(contributionsGraph: contributionsGraph) : contributionDay[]{
+    return contributionsGraph.weeks.flatMap(week => week.contributionDays);
+}
+
+export function getLongestStreak(contributionsGraph: contributionsGraph) {
+    const days = flattenContributionGraph(contributionsGraph); 
+
+    let currentStreak = 0;
+    let longestStreak = 0;
+    let maxContributions = 0;
+    let highestContributionDay: number | null = 0;
+    let highestContributionDate: string | null = null;
+
+    let streakStart: string | null = null;
+    let longestStreakStart: string | null = null;
+    let longestStreakEnd: string | null = null;
+
+    for(const day of days){
+        if(day.contributionCount > maxContributions){
+            maxContributions = day.contributionCount;
+            highestContributionDay = day.weekday;
+            highestContributionDate = day.date;
+        }
+        if(day.contributionCount > 0){
+            if(currentStreak === 0){
+                streakStart = day.date;
+            }
+            currentStreak++;
+
+            if(currentStreak > longestStreak){
+                longestStreak = currentStreak;
+                longestStreakStart = streakStart;
+                longestStreakEnd = day.date;
+            }
+        }
+            else{
+                currentStreak = 0;
+                streakStart = null;
+            }
+    }
+
+    const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+    const mostProductiveDay: string | null = (highestContributionDay>0) ? daysOfWeek[highestContributionDay] : null;
+
+    return {
+        longestStreak,
+        startDate: longestStreakStart,
+        endDate: longestStreakEnd,
+        highestContributionDate,
+        mostProductiveDay
+    }
+}
+
 export function parseLinkHeaderForTotalCommits(link: string) : Number{
     const match = link.match(/&page=(\d+)>; rel="last"/);
     return match ? parseInt(match[1]) : 1;
@@ -291,6 +345,7 @@ export async function GET(req: NextRequest) {
         const {totalContributions} = await fetchTotalContributions(username, githubToken);
         const {top5Repos2025, totalStarsEarned, sortedLangMap} = await fetchTop5Repos2025(username, githubToken);
         const contributionsGraph = await getContributionsGraph(username, githubToken);
+        const {longestStreak, startDate, endDate,  highestContributionDate,  mostProductiveDay} = contributionsGraph?.weeks.length ? getLongestStreak(contributionsGraph) : {longestStreak: 0, startDate: null, endDate: null};
         // const totalContributions = userStats.
         const {prsOpened, prsMerged, prsReview, prsReviewComments} = await fetchPRData(username, githubToken);
 
@@ -310,7 +365,15 @@ export async function GET(req: NextRequest) {
                     prsReviewComments
                 },
                 langMap: sortedLangMap,
-                contributionsGraph
+                contributionsGraph,
+                streakStats: {
+                    longestStreak,
+                    startDate,
+                    endDate,
+                    highestContributionDate,
+                    mostProductiveDay
+                }
+
             });
     } catch (error: any) {
         console.log(error);
