@@ -1,3 +1,4 @@
+//NAMES AS MISC STATS BUT CONTAINS STARS EARNED INFO
 import StatCard from './StatCard';
 
 export default function TotalCommits({totalStarsEarned} : {totalStarsEarned?: number}) {
