@@ -35,20 +35,6 @@ export default function Home() {
           <UsernameForm onSubmit={handleViewWrapped} />
         </div>
 
-        {/* Decorative Elements - Hand-drawn style */}
-        <div className="flex justify-center gap-4 md:gap-6 flex-wrap mt-12 md:mt-16">
-          <div className="hand-drawn-border border-2 bg-gray-50 p-4 rotate-2 w-24 h-24 md:w-32 md:h-32 flex items-center justify-center">
-            <span className="font-hand text-3xl md:text-4xl">📊</span>
-          </div>
-          <div className="hand-drawn-border border-2 bg-gray-50 p-4 rotate-[-1.5deg] w-24 h-24 md:w-32 md:h-32 flex items-center justify-center">
-            <span className="font-hand text-3xl md:text-4xl">🔥</span>
-          </div>
-          <div className="hand-drawn-border border-2 bg-gray-50 p-4 rotate-1 w-24 h-24 md:w-32 md:h-32 flex items-center justify-center">
-            <span className="font-hand text-3xl md:text-4xl">💻</span>
-          </div>
-        </div>
-
-        {/* Footer */}
       <Footer/>
       </div>
     </div>
