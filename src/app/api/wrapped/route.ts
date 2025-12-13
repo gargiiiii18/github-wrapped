@@ -14,6 +14,10 @@ export async function fetchTop5Repos2025(username: string, githubToken: string |
             }
         });
 
+        // if(!res.ok){
+        //     throw new Error(error)
+        // }
+
         const repoData = await res.json();
 
         const repos2025 = await repoData.filter((repo: { pushed_at: string | Date; updated_at: string | Date; }) => (new Date(repo.pushed_at) > new Date('2025-01-01') && new Date(repo.pushed_at) <= new Date('2025-12-31')) || (new Date(repo.updated_at) >= new Date('2025-01-01') && new Date(repo.updated_at) <= new Date('2025-12-31')));  
@@ -70,7 +74,9 @@ const topRepos2025 = await Promise.all(
 
                 // for(const langObj of langData as Record<string, number>[]){
                     for(const [lang, bytes] of Object.entries(langData)){
-                        if(lang === 'Jupyter Notebook') continue;
+                        if(lang === 'Jupyter Notebook') {
+                           continue;
+                        };
                         langMap[lang] = (langMap[lang] || 0) + bytes;
                     }
                 // }
