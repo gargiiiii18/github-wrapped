@@ -2,13 +2,13 @@
 import { topRepo } from '../../types/githubRepo';
 import StatCard from './StatCard';
 
-export default function TopRepos({top5Repos} : {top5Repos? : topRepo[]}) {
+export default function TopRepos({top5Repos, title} : {top5Repos? : topRepo[], title: string}) {
   // TODO: Replace with real data from API
 
   return (
     <StatCard 
       size="large" 
-      title="Top Repositories"
+      title={title || "Top Repositories"}
       className="rotate-[-0.5deg]"
     >
       <div className="space-y-4">
