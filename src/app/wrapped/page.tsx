@@ -14,6 +14,7 @@ import LoadingScreen from '@/components/LoadingScreen';
 import toast from 'react-hot-toast';
 import FinalWrappedStory from '@/components/FinalWrappedStory';
 import DownloadImg from '@/components/DownloadImg';
+import LongestStreak from '@/components/LongestStreak';
 
   // interface ApIDataContextType {
   //       wrappedData : apiData | null;
@@ -73,10 +74,17 @@ const [isLoading, setLoading] = useState(true);
   const langMap = wrappedData?.langMap ?? [];
   // const longestStreak = wrappedData?.longestStreak;
   const contributionsGraph = wrappedData?.contributionsGraph ?? {weeks: []};
+  const streakStats = {
+    longestStreak: wrappedData?.streakStats.longestStreak ?? 0,
+    startDate: wrappedData?.streakStats.startDate ?? null,
+    endDate: wrappedData?.streakStats.endDate ?? null,
+    highestContributionDate: wrappedData?.streakStats.highestContributionDate ?? null,
+    mostProductiveDay: wrappedData?.streakStats.mostProductiveDay ?? null
+  }
 
   const carouselRef = useRef<HTMLDivElement>(null);
   const [currentSlide, setCurrentSlide] = useState(0);
-  const totalSlides = 6;
+  const totalSlides = 7;
 
 
   const scrollToSlide = (index: number) => {
@@ -173,7 +181,12 @@ const [isLoading, setLoading] = useState(true);
             <PRStats prStats={prStats}/>
           </div>
 
-          {/* Slide 6: Tiles Graph */}
+          {/* Slide 6: streak info */}
+          <div className="min-w-full h-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-8">
+            <LongestStreak longestStreak={streakStats.longestStreak} startDate={streakStats?.startDate} endDate={streakStats?.endDate} mostProductiveDay={streakStats?.mostProductiveDay}/>
+          </div>
+
+          {/* Slide 7: Download*/}
           <div className="min-w-full h-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-8">
             {/* <TilesGraph /> */}
             <DownloadImg
@@ -186,9 +199,12 @@ const [isLoading, setLoading] = useState(true);
               totalStarsEarned={totalStarsEarned}
               top5Repos={top5Repos}
               contributionsGraph={contributionsGraph}
+              streakStats={streakStats}
             />
           </div>
         </div>
+
+
 
         {/* Navigation Arrows - Desktop Only */}
         <button
