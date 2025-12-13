@@ -6,7 +6,7 @@ export default function TotalCommits({totalContributions} : {totalContributions?
   return (
     <StatCard 
       size="medium" 
-      title="Total Commits"
+      title="Total Contributions"
       className="-rotate-2"
     >
       <div className="flex items-baseline gap-2">
@@ -14,7 +14,7 @@ export default function TotalCommits({totalContributions} : {totalContributions?
           {totalContributions?.toLocaleString()}
         </span>
         <span className="font-sketch text-lg md:text-xl text-gray-700">
-          commits
+          contributions
         </span>
       </div>
       <p className="font-sketch text-sm md:text-base text-gray-600 mt-3">
