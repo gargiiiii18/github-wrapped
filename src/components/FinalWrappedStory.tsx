@@ -22,9 +22,10 @@ interface FinalWrappedProps {
   top5Repos: topRepo[];
   contributionsGraph: contributionsGraph;
   streakStats: {
-      longestStreak: number;
-      startDate: string | null;
-      endDate: string | null;
+    longestStreak: number;
+    startDate: string | null;
+    endDate: string | null;
+    mostProductiveDay: string | null;
   };
 }
 
@@ -89,13 +90,41 @@ const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
             </g>
           </svg>
 
-          {/* Central GIF */}
-          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20">
+          {/* Central GIF & Streak Stats */}
+          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center">
+
+            {/* ABOVE: Longest Streak */}
+            <div className="absolute bottom-full mb-3 flex flex-col justify-center items-center w-64 text-center pointer-events-none -translate-x-6">
+              <span className="font-sketch text-4xl font-bold text-orange-500/90 transform -rotate-2">
+                {streakStats?.longestStreak || 0}
+              </span>
+              <span className="font-hand text-sm md:text-base text-gray-500 transform rotate-1">
+                Longest Streak 🔥
+              </span>
+              {streakStats?.startDate && streakStats?.endDate && (
+                <span className="font-hand text-xs text-gray-400 mt-1">
+                  {streakStats.startDate} → {streakStats.endDate}
+                </span>
+              )}
+            </div>
+
             <img
               src="octocat_without_bg.gif"
               alt="Center Character"
               className="w-20 h-20 md:w-24 md:h-24 object-contain rounded-full "
             />
+
+            {/* BELOW: Most Productive Day */}
+            {streakStats?.mostProductiveDay && (
+              <div className="absolute top-full mt-3 flex flex-col items-center w-64 text-center pointer-events-none -translate-x-6">
+                <span className="font-hand text-xs md:text-sm text-gray-400 mb-0.5">
+                  Most Productive Day 💪
+                </span>
+                <span className="font-sketch text-lg md:text-xl text-blue-500/90 transform -rotate-1">
+                  {streakStats.mostProductiveDay}
+                </span>
+              </div>
+            )}
           </div>
 
           {/* The 4 Components Grid */}
@@ -122,7 +151,7 @@ const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
             {/* Transform: Scale 0.8, Translate AWAY (-x, +y) */}
             <div className="flex justify-center items-center transform-gpu scale-[0.8] origin-center -translate-x-4 translate-y-4 md:-translate-x-8 md:translate-y-8 transition-transform duration-300">
               <div className="w-full">
-                <Languages langMap={langMap?.slice(0, 1)} title="Top Language"/>
+                <Languages langMap={langMap?.slice(0, 1)} title="Top Language" />
               </div>
             </div>
 
@@ -130,7 +159,7 @@ const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
             {/* Transform: Scale 0.8, Translate AWAY (+x, +y) */}
             <div className="flex justify-center items-center transform-gpu scale-[0.8] origin-center translate-x-4 translate-y-4 md:translate-x-8 md:translate-y-8 transition-transform duration-300">
               <div className="w-full">
-                <TopRepos top5Repos={top5Repos?.slice(0, 1)} title="Top Repository"/>
+                <TopRepos top5Repos={top5Repos?.slice(0, 1)} title="Top Repository" />
               </div>
             </div>
 
