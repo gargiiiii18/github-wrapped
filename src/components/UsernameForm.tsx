@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
-import toast, {Toaster} from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import LoadingScreen from '@/components/LoadingScreen';
 
 interface UsernameFormProps {
@@ -19,7 +19,7 @@ export default function UsernameForm({ onSubmit }: UsernameFormProps) {
     e.preventDefault();
 
     const cleanUsername = username.trim();
-    console.log(cleanUsername);
+    // console.log(cleanUsername);
     
 
     if (!cleanUsername) {
@@ -31,7 +31,6 @@ export default function UsernameForm({ onSubmit }: UsernameFormProps) {
     setLoading(true);
 
       try {
-        console.log("hi");
         
         const res = await fetch(`/api/wrapped?user=${cleanUsername}`);
 
