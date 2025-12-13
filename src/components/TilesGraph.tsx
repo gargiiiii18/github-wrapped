@@ -4,30 +4,11 @@ import React from 'react';
 import { contributionsGraph } from '../../types/githubRepo';
 
 
-export default function TilesGraph({contributionsGraph} : {contributionsGraph? : contributionsGraph}) {
+export default function TilesGraph({contributionsGraph, size} : {contributionsGraph? : contributionsGraph, size? : "full" | "story"}) {
 
-  // const { wrappedData } = useWrapped();
-
-  // const contributionsGraph = wrappedData?.contributionsGraph;
-
-  // TODO: Replace with real contribution data from API
-  // This creates a placeholder grid similar to GitHub's contribution graph
   const weeks = 52; // 52 weeks in a year
   const daysPerWeek = 7;
   const totalDays = weeks * daysPerWeek;
-
-  // Generate placeholder data with varying intensity
-  // const generateTileData = () => {
-  //   const tiles = [];
-  //   for (let i = 0; i < totalDays; i++) {
-  //     // Random intensity levels (0-4) for visual variety
-  //     const intensity = Math.floor(Math.random() * 5);
-  //     tiles.push(intensity);
-  //   }
-  //   return tiles;
-  // };
-
-  // const [tileData] = React.useState(generateTileData());
 
   const getIntensityColor = (intensity: number) => {
     const colors = [
@@ -48,14 +29,14 @@ export default function TilesGraph({contributionsGraph} : {contributionsGraph? :
   const graphWeeks = contributionsGraph?.weeks ?? [];
 
   return (
-    <div className="w-full md:mt-12">
+    <div className="md:mt-8 w-full">
       <div className="hand-drawn-border bg-white p-6 md:p-8 border-3">
         <h2 className="font-hand text-3xl md:text-4xl font-bold mb-6 sketchy-text text-black text-center">
           Contribution Graph
         </h2>
 
         {/* Legend */}
-        <div className="flex items-center justify-center gap-2 md:gap-4 mb-6 flex-wrap">
+        <div className="flex items-center justify-center gap-2 md:gap-4 mb-6">
           <span className="font-sketch text-xs md:text-sm text-gray-700">Less</span>
           {[0, 1, 2, 3, 4].map((intensity) => (
             <div
@@ -68,8 +49,9 @@ export default function TilesGraph({contributionsGraph} : {contributionsGraph? :
         </div>
 
         {/* Grid */}
-        <div className="overflow-x-auto pb-2 -mx-2 px-2">
-            <div className="flex gap-0.5 sm:gap-1 md:gap-1.5 justify-center min-w-max mx-auto">
+        <div className="w-full overflow-x-auto pb-2 -mx-2 px-2">
+            <div className={`origin-top-left flex gap-0.5 sm:gap-1 md:gap-1.5 justify-center min-w-max mx-auto`}
+            >
             {graphWeeks.map((week, weekIndex) => (  
                 <div key={weekIndex} className="flex flex-col gap-0.5 sm:gap-1 md:gap-1.5">
 
