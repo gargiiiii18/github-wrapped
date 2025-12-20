@@ -78,7 +78,14 @@ const DownloadImg: React.FC<finalWrappedType> = ({
                 - Must have real dimensions
                 - No visibility: hidden or display: none
             */}
-            <div ref={storyRef} className="w-[1080px] h-auto bg-white shadow-2xl">
+            {/* 
+                THE COMPONENT TO CAPTURE
+                - Must be fully rendered in DOM
+                - Must have real dimensions
+                - No visibility: hidden or display: none
+                - Position absolute to remove from flow and fix carousel height
+            */}
+            <div ref={storyRef} className="absolute top-0 left-0 -z-10 w-[1080px] h-auto bg-white shadow-2xl pointer-events-none">
                 <FinalWrappedStory
                     userName={userName}
                     userLogin={userLogin}
@@ -89,6 +96,7 @@ const DownloadImg: React.FC<finalWrappedType> = ({
                     langMap={langMap}
                     contributionsGraph={contributionsGraph}
                     streakStats={streakStats}
+                    forceDesktop={true}
                 />
             </div>
 
@@ -99,7 +107,14 @@ const DownloadImg: React.FC<finalWrappedType> = ({
                 - Opaque background to hide the content visually
                 - Intercepts pointer events
             */}
-            <div className="absolute inset-0 z-50 bg-[#fefefe] flex flex-col items-center justify-center gap-6">
+            {/* 
+                THE COVER LAYER
+                - Relative positioning to define component height
+                - z-index higher than component
+                - Opaque background to hide the content visually
+                - Intercepts pointer events
+            */}
+            <div className="relative z-50 bg-[#fefefe] flex flex-col items-center justify-center gap-6 w-full py-12">
 
                 <h3 className="font-hand text-2xl md:text-3xl font-bold text-gray-800">
                     Ready to Share!
