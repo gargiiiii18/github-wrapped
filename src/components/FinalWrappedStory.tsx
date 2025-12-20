@@ -27,6 +27,7 @@ interface FinalWrappedProps {
     endDate: string | null;
     mostProductiveDay: string | null;
   };
+  forceDesktop?: boolean;
 }
 
 const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
@@ -38,7 +39,8 @@ const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
   langMap,
   top5Repos,
   contributionsGraph,
-  streakStats
+  streakStats,
+  forceDesktop = false
 }) => {
   return (
     <div
@@ -47,18 +49,18 @@ const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
     >
 
       {/* Content Container - Compact Padding */}
-      <div className="flex flex-col w-full p-4 md:p-8 pt-10 relative z-10 items-center">
+      <div className={`flex flex-col w-full p-4 md:p-8 pt-10 relative z-10 items-center ${forceDesktop ? 'p-8' : ''}`}>
 
         {/* 1. Header Section: Profile Photo + Name */}
-        <div className="flex flex-row items-center justify-start w-full gap-4 md:gap-6 mb-6 pl-2 md:pl-4 animate-fade-in">
-          <div className="transform-gpu scale-[1.2] md:scale-[1.4] origin-center mx-2 relative">
-            <ProfilePhoto userPfpUrl={userPfpUrl} dimLarge={24} dimMed={24} dimSmall={24} />
+        <div className={`flex flex-row items-center justify-start w-full gap-4 md:gap-6 mb-6 pl-2 md:pl-4 animate-fade-in ${forceDesktop ? 'gap-6 pl-4' : ''}`}>
+          <div className={`transform-gpu scale-[1.2] md:scale-[1.4] origin-center mx-2 relative ${forceDesktop ? 'scale-[1.4]' : ''}`}>
+            <ProfilePhoto userPfpUrl={userPfpUrl} dimLarge={24} dimMed={24} dimSmall={24} forceDesktop={forceDesktop} />
           </div>
-          <div className="flex flex-col justify-center ml-4 md:ml-6">
-            <h1 className="font-hand text-4xl md:text-6xl font-bold mb-1 sketchy-text leading-tight break-all relative">
+          <div className={`flex flex-col justify-center ml-4 md:ml-6 ${forceDesktop ? 'ml-6' : ''}`}>
+            <h1 className={`font-hand text-4xl md:text-6xl font-bold mb-1 sketchy-text leading-tight break-all relative ${forceDesktop ? 'text-6xl' : ''}`}>
               {userName || userLogin}'s GitHub Wrapped
             </h1>
-            <p className="font-sketch text-xl md:text-3xl text-gray-600">
+            <p className={`font-sketch text-xl md:text-3xl text-gray-600 ${forceDesktop ? 'text-3xl' : ''}`}>
               @{userLogin}
             </p>
           </div>
@@ -98,7 +100,7 @@ const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
               <span className="font-sketch text-4xl font-bold text-orange-500/90 transform -rotate-2">
                 {streakStats?.longestStreak || 0}
               </span>
-              <span className="font-hand text-sm md:text-base text-gray-500 transform rotate-1">
+              <span className={`font-hand text-sm md:text-base text-gray-500 transform rotate-1 ${forceDesktop ? 'text-base' : ''}`}>
                 Longest Streak 🔥
               </span>
               {streakStats?.startDate && streakStats?.endDate && (
@@ -111,16 +113,16 @@ const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
             <img
               src="octocat_without_bg.gif"
               alt="Center Character"
-              className="w-20 h-20 md:w-24 md:h-24 object-contain rounded-full "
+              className={`w-20 h-20 md:w-24 md:h-24 object-contain rounded-full ${forceDesktop ? 'w-24 h-24' : ''}`}
             />
 
             {/* BELOW: Most Productive Day */}
             {streakStats?.mostProductiveDay && (
               <div className="absolute top-full mt-3 flex flex-col items-center w-64 text-center pointer-events-none -translate-x-6">
-                <span className="font-hand text-xs md:text-sm text-gray-400 mb-0.5">
+                <span className={`font-hand text-xs md:text-sm text-gray-400 mb-0.5 ${forceDesktop ? 'text-sm' : ''}`}>
                   Most Productive Day 💪
                 </span>
-                <span className="font-sketch text-lg md:text-xl text-blue-500/90 transform -rotate-1">
+                <span className={`font-sketch text-lg md:text-xl text-blue-500/90 transform -rotate-1 ${forceDesktop ? 'text-xl' : ''}`}>
                   {streakStats.mostProductiveDay}
                 </span>
               </div>
@@ -129,37 +131,37 @@ const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
 
           {/* The 4 Components Grid */}
           {/* RESET gap to standard to allow transforms to do the spacing work */}
-          <div className="grid grid-cols-2 gap-4 md:gap-8 relative z-10 p-4">
+          <div className={`grid grid-cols-2 gap-4 md:gap-8 relative z-10 p-4 ${forceDesktop ? 'gap-8' : ''}`}>
 
             {/* Top-Left: TotalContributions */}
             {/* Transform: Scale 0.8, Translate AWAY (-x, -y) */}
-            <div className="flex justify-center items-center transform-gpu scale-[0.8] origin-center -translate-x-4 -translate-y-4 md:-translate-x-8 md:-translate-y-8 transition-transform duration-300">
+            <div className={`flex justify-center items-center transform-gpu scale-[0.8] origin-center -translate-x-4 -translate-y-4 md:-translate-x-8 md:-translate-y-8 transition-transform duration-300 ${forceDesktop ? '-translate-x-8 -translate-y-8' : ''}`}>
               <div className="w-full">
-                <TotalContributions totalContributions={totalContributions} />
+                <TotalContributions totalContributions={totalContributions} forceDesktop={forceDesktop} />
               </div>
             </div>
 
             {/* Top-Right: PRStats */}
             {/* Transform: Scale 0.8, Translate AWAY (+x, -y) */}
-            <div className="flex justify-center items-center transform-gpu scale-[0.8] origin-center translate-x-4 -translate-y-4 md:translate-x-8 md:-translate-y-8 transition-transform duration-300">
+            <div className={`flex justify-center items-center transform-gpu scale-[0.8] origin-center translate-x-4 -translate-y-4 md:translate-x-8 md:-translate-y-8 transition-transform duration-300 ${forceDesktop ? 'translate-x-8 -translate-y-8' : ''}`}>
               <div className="w-full">
-                <PRStats prStats={prStats} />
+                <PRStats prStats={prStats} forceDesktop={forceDesktop} />
               </div>
             </div>
 
             {/* Bottom-Left: Languages */}
             {/* Transform: Scale 0.8, Translate AWAY (-x, +y) */}
-            <div className="flex justify-center items-center transform-gpu scale-[0.8] origin-center -translate-x-4 translate-y-4 md:-translate-x-8 md:translate-y-8 transition-transform duration-300">
+            <div className={`flex justify-center items-center transform-gpu scale-[0.8] origin-center -translate-x-4 translate-y-4 md:-translate-x-8 md:translate-y-8 transition-transform duration-300 ${forceDesktop ? '-translate-x-8 translate-y-8' : ''}`}>
               <div className="w-full">
-                <Languages langMap={langMap?.slice(0, 1)} title="Top Language" />
+                <Languages langMap={langMap?.slice(0, 1)} title="Top Language" forceDesktop={forceDesktop} />
               </div>
             </div>
 
             {/* Bottom-Right: TopRepos */}
             {/* Transform: Scale 0.8, Translate AWAY (+x, +y) */}
-            <div className="flex justify-center items-center transform-gpu scale-[0.8] origin-center translate-x-4 translate-y-4 md:translate-x-8 md:translate-y-8 transition-transform duration-300">
+            <div className={`flex justify-center items-center transform-gpu scale-[0.8] origin-center translate-x-4 translate-y-4 md:translate-x-8 md:translate-y-8 transition-transform duration-300 ${forceDesktop ? 'translate-x-8 translate-y-8' : ''}`}>
               <div className="w-full">
-                <TopRepos top5Repos={top5Repos?.slice(0, 1)} title="Top Repository" />
+                <TopRepos top5Repos={top5Repos?.slice(0, 1)} title="Top Repository" forceDesktop={forceDesktop} />
               </div>
             </div>
 
@@ -172,12 +174,12 @@ const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
       {/* 3. Graph Section: Bottom */}
       <div className="w-full pb-4 relative z-10 flex flex-col items-center justify-center overflow-visible mt-8 px-4 animate-fade-in delay-300">
         <div className="w-[180%] transform-gpu scale-[0.55] origin-top flex justify-center">
-          <TilesGraph contributionsGraph={contributionsGraph} size="story" />
+          <TilesGraph contributionsGraph={contributionsGraph} size="story" forceDesktop={forceDesktop} />
         </div>
 
         {/* Footer Tag */}
         <div className="text-center -mt-20 relative">
-          <p className="font-sketch text-xl md:text-2xl text-black/40 font-bold tracking-widest">
+          <p className={`font-sketch text-xl md:text-2xl text-black/40 font-bold tracking-widest ${forceDesktop ? 'text-2xl' : ''}`}>
             #GitHubWrapped2025
           </p>
           <svg className="absolute top-full left-1/2 -translate-x-1/2 w-32 h-2 text-black/20" viewBox="0 0 100 10" preserveAspectRatio="none">

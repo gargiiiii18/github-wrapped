@@ -6,7 +6,7 @@ import languages from '../data/LanguageColors.json'
 type languagesType = Record<string, string>;
 const languageColors = languages as languagesType;
 
-export default function Languages({langMap, title} : {langMap? : langStat[], title? : string}) {
+export default function Languages({langMap, title, forceDesktop} : {langMap? : langStat[], title? : string, forceDesktop?: boolean}) {
   // TODO: Replace with real data from API
   // const languages = [
   //   { name: 'TypeScript', percentage: 45, color: '#3178c6' },
@@ -24,15 +24,16 @@ export default function Languages({langMap, title} : {langMap? : langStat[], tit
       size="medium" 
       title={title || "Languages"}
       className="rotate-1"
+      forceDesktop={forceDesktop}
     >
       <div className="space-y-4">
         {langMap?.map((language, index) => (
           <div key={index} className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-hand text-lg md:text-xl font-semibold text-black sketchy-text">
+              <span className={`font-hand text-lg md:text-xl font-semibold text-black sketchy-text ${forceDesktop ? 'text-xl' : ''}`}>
                 {language.lang}
               </span>
-              <span className="font-sketch text-sm md:text-base text-gray-700">
+              <span className={`font-sketch text-sm md:text-base text-gray-700 ${forceDesktop ? 'text-base' : ''}`}>
                 {language.percent}%
               </span>
             </div>

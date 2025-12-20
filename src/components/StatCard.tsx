@@ -11,8 +11,9 @@ export default function StatCard({
   children, 
   className = '', 
   size = 'large',
-  title 
-}: StatCardProps) {
+  title,
+  forceDesktop = false
+}: StatCardProps & { forceDesktop?: boolean }) {
   const sizeClasses = {
     small: 'w-full sm:w-[280px] md:w-[300px]',
     medium: 'w-full sm:w-[320px] md:w-[360px]',
@@ -20,10 +21,17 @@ export default function StatCard({
     xlarge: 'w-full sm:w-full md:w-[600px]'
   };
 
+  const desktopSizeClasses = {
+    small: 'w-[300px]',
+    medium: 'w-[360px]',
+    large: 'w-[440px]',
+    xlarge: 'w-[600px]'
+  };
+
   return (
     <div
       className={`
-        ${sizeClasses[size]}
+        ${forceDesktop ? desktopSizeClasses[size] : sizeClasses[size]}
         hand-drawn-border
         bg-white
         p-4 sm:p-5 md:p-6
