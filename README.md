@@ -115,8 +115,14 @@ Built for developers who want stats *and* vibes.
 
 ## 📸 Preview
 
-> Story-style slides designed exactly like Instagram stories
-> No screenshots here. You should experience it 😉
+<p align="center">
+  <img 
+    src="./public/img/github-wrapped.png"
+    alt="GitHub Wrapped Story Preview"
+    width="320"
+    height="560"
+  />
+</p>
 
 ---
 
