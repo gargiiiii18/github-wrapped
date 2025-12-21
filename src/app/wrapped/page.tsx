@@ -1,4 +1,7 @@
 "use client"
+
+export const dynamic = 'force-dynamic';
+
 import TotalCommits from '@/components/TotalContributions';
 import TopRepos from '@/components/TopRepos';
 import Languages from '@/components/Languages';
@@ -14,7 +17,6 @@ import LoadingScreen from '@/components/LoadingScreen';
 import toast from 'react-hot-toast';
 import DownloadImg from '@/components/DownloadImg';
 import LongestStreak from '@/components/LongestStreak';
-import { Suspense } from 'react';
 
 // interface ApIDataContextType {
 //       wrappedData : apiData | null;
