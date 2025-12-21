@@ -3,7 +3,7 @@
 
 > Your GitHub year, but make it aesthetic.
 
-New Year's round the corner but this one's is still the phase where people lovee to ruminate, I mean reflect on the spent year. So as you are unwrapping other stuff, unwrap your GitHUb 2025 as well!
+New Year's round the corner but this is still the phase where people lovee to ruminate, I mean reflect on the spent year. So as you are unwrapping other stuff, unwrap your GitHUb 2025 as well!
 **GitHub Wrapped** is a web app that transforms your GitHub activity into a clean, shareable, story-style summary. Inspired by Spotify Wrapped and Instagram stories, it visualizes your contributions, streaks, repositories, languages, and more in a way that’s actually fun to look at.
 
 Built for developers who want stats *and* vibes.
