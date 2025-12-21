@@ -81,7 +81,7 @@ const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
                 {/* Thread to Bottom-Left: Swooping wave */}
                 <path d="M50 50 C 38 52 32 70 20 80" stroke="currentColor" strokeWidth="0.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
                 {/* Thread to Bottom-Right: Relaxed wave */}
-                <path d="M50 50 C 62 52 68 70 80 70" stroke="currentColor" strokeWidth="0.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M50 50 C 62 52 68 80 80 80" stroke="currentColor" strokeWidth="0.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
 
               {/* Connection Dots: 20% / 80% */}
@@ -104,7 +104,7 @@ const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
                 Longest Streak 🔥
               </span>
               {streakStats?.startDate && streakStats?.endDate && (
-                <span className="font-hand text-xs text-gray-400 mt-1">
+                <span className="font-hand text-xs text-gray-400 mt-1 whitespace-nowrap">
                   {streakStats.startDate} → {streakStats.endDate}
                 </span>
               )}
@@ -136,7 +136,7 @@ const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
             {/* Top-Left: TotalContributions */}
             {/* Transform: Scale 0.8, Translate AWAY (-x, -y) */}
             <div className={`flex justify-center items-center transform-gpu scale-[0.8] origin-center -translate-x-4 -translate-y-4 md:-translate-x-8 md:-translate-y-8 transition-transform duration-300 ${forceDesktop ? '-translate-x-8 -translate-y-8' : ''}`}>
-              <div className="w-full">
+              <div className="w-full min-h-[280px] min-w-[280px] flex items-center justify-center">
                 <TotalContributions totalContributions={totalContributions} forceDesktop={forceDesktop} />
               </div>
             </div>
@@ -144,7 +144,7 @@ const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
             {/* Top-Right: PRStats */}
             {/* Transform: Scale 0.8, Translate AWAY (+x, -y) */}
             <div className={`flex justify-center items-center transform-gpu scale-[0.8] origin-center translate-x-4 -translate-y-4 md:translate-x-8 md:-translate-y-8 transition-transform duration-300 ${forceDesktop ? 'translate-x-8 -translate-y-8' : ''}`}>
-              <div className="w-full">
+              <div className="w-full min-h-[280px] min-w-[280px] flex items-center justify-center">
                 <PRStats prStats={prStats} forceDesktop={forceDesktop} />
               </div>
             </div>
@@ -152,7 +152,7 @@ const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
             {/* Bottom-Left: Languages */}
             {/* Transform: Scale 0.8, Translate AWAY (-x, +y) */}
             <div className={`flex justify-center items-center transform-gpu scale-[0.8] origin-center -translate-x-4 translate-y-4 md:-translate-x-8 md:translate-y-8 transition-transform duration-300 ${forceDesktop ? '-translate-x-8 translate-y-8' : ''}`}>
-              <div className="w-full">
+              <div className="w-full min-h-[280px] min-w-[280px] flex items-center justify-center">
                 <Languages langMap={langMap?.slice(0, 1)} title="Top Language" forceDesktop={forceDesktop} />
               </div>
             </div>
@@ -160,7 +160,7 @@ const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
             {/* Bottom-Right: TopRepos */}
             {/* Transform: Scale 0.8, Translate AWAY (+x, +y) */}
             <div className={`flex justify-center items-center transform-gpu scale-[0.8] origin-center translate-x-4 translate-y-4 md:translate-x-8 md:translate-y-8 transition-transform duration-300 ${forceDesktop ? 'translate-x-8 translate-y-8' : ''}`}>
-              <div className="w-full">
+              <div className="w-full min-h-[280px] min-w-[280px] flex items-center justify-center">
                 <TopRepos top5Repos={top5Repos?.slice(0, 1)} title="Top Repository" forceDesktop={forceDesktop} />
               </div>
             </div>
