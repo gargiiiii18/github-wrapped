@@ -4,6 +4,8 @@ import StatCard from './StatCard';
 export default function TotalCommits({totalStarsEarned} : {totalStarsEarned?: number}) {
   // TODO: Replace with real data from API
 
+  totalStarsEarned = totalStarsEarned ?? 0;
+
   return (
     <StatCard 
       size="medium" 
@@ -20,7 +22,7 @@ export default function TotalCommits({totalStarsEarned} : {totalStarsEarned?: nu
       </div>
       <p className="font-sketch text-sm md:text-base text-gray-600 mt-3">
         {/* TODO: Add dynamic message based on commits */}
-          {(totalStarsEarned && totalStarsEarned > 0) && "You're doing good work! 💫"}
+          {(totalStarsEarned > 0) && "You're doing good work! 💫"}
       </p>
     </StatCard>
   );

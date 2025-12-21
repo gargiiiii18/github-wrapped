@@ -3,6 +3,8 @@ import StatCard from './StatCard';
 export default function TotalCommits({totalContributions, forceDesktop} : {totalContributions? : number, forceDesktop?: boolean}) {
   // TODO: Replace with real data from API
 
+  totalContributions = totalContributions ?? 0;
+
   return (
     <StatCard 
       size="medium" 
@@ -19,7 +21,7 @@ export default function TotalCommits({totalContributions, forceDesktop} : {total
         </span>
       </div>
       <p className={`font-sketch text-sm md:text-base text-gray-600 mt-3 ${forceDesktop ? 'text-base' : ''}`}>
-      {(totalContributions && totalContributions >= 50) && "You've been busy! 🚀"}
+      {(totalContributions >= 50) && "You've been busy! 🚀"}
       </p>
     </StatCard>
   );

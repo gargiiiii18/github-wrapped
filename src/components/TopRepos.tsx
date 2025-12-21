@@ -22,7 +22,7 @@ export default function TopRepos({top5Repos, title, forceDesktop} : {top5Repos? 
               <h4 className={`font-hand text-xl md:text-2xl font-semibold text-black sketchy-text ${forceDesktop ? 'text-2xl' : ''}`}>
                 {repo.name}
               </h4>
-              <span className="font-sketch text-sm text-gray-600">
+              <span className="font-sketch text-sm text-gray-600 whitespace-nowrap">
                 ⭐ {repo.stars}
               </span>
             </div>

@@ -96,7 +96,7 @@ const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
           <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center">
 
             {/* ABOVE: Longest Streak */}
-            <div className="absolute bottom-full mb-3 flex flex-col justify-center items-center w-64 text-center pointer-events-none -translate-x-6">
+            <div className="absolute bottom-full mb-3 flex flex-col justify-center items-center w-64 text-center pointer-events-none left-1/2 -translate-x-1/2">
               <span className="font-sketch text-4xl font-bold text-orange-500/90 transform -rotate-2">
                 {streakStats?.longestStreak || 0}
               </span>
@@ -118,7 +118,7 @@ const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
 
             {/* BELOW: Most Productive Day */}
             {streakStats?.mostProductiveDay && (
-              <div className="absolute top-full mt-3 flex flex-col items-center w-64 text-center pointer-events-none -translate-x-6">
+              <div className="absolute top-full mt-3 flex flex-col items-center w-64 text-center pointer-events-none left-1/2 -translate-x-1/2">
                 <span className={`font-hand text-xs md:text-sm text-gray-400 mb-0.5 ${forceDesktop ? 'text-sm' : ''}`}>
                   Most Productive Day 💪
                 </span>

@@ -123,14 +123,14 @@ const DownloadImg: React.FC<finalWrappedType> = ({
                 <div className="flex gap-4">
                     <button
                         onClick={downloadImgPng}
-                        className="py-3 px-6 bg-black text-white rounded-full font-bold hover:bg-gray-800 transition-colors shadow-lg flex items-center gap-2"
+                        className="py-3 px-6 bg-black text-white rounded-full font-bold hover:bg-gray-800 transition-colors shadow-lg flex items-center gap-2 whitespace-nowrap"
                     >
                         <span>Download PNG</span>
                     </button>
 
                     <button
                         onClick={downloadImgJpeg}
-                        className="py-3 px-6 bg-white text-black border-2 border-black rounded-full font-bold hover:bg-gray-50 transition-colors shadow-lg flex items-center gap-2"
+                        className="py-3 px-6 bg-white text-black border-2 border-black rounded-full font-bold hover:bg-gray-50 transition-colors shadow-lg flex items-center gap-2 whitespace-nowrap"
                     >
                         <span>Download JPG</span>
                     </button>

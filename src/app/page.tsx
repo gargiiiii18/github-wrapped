@@ -23,7 +23,7 @@ export default function Home() {
             GitHub Wrapped
           </h1>
           <p className="font-sketch text-lg sm:text-xl md:text-2xl text-gray-700 mb-2">
-            Discover your coding journey
+            Discover your 2025 coding journey
           </p>
           <p className="font-sketch text-base sm:text-lg text-gray-600">
             See your year in code, commits, and contributions ✨

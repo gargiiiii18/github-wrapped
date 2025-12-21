@@ -19,7 +19,7 @@ export default function UsernameForm({ onSubmit }: UsernameFormProps) {
     e.preventDefault();
 
     const cleanUsername = username.trim();
-    // console.log(cleanUsername);
+    console.log(cleanUsername);
     
 
     if (!cleanUsername) {
@@ -32,7 +32,7 @@ export default function UsernameForm({ onSubmit }: UsernameFormProps) {
 
       try {
         
-        const res = await fetch(`/api/wrapped?user=${cleanUsername}`);
+        const res = await fetch(`/api/wrapped?user=${encodeURIComponent(cleanUsername)}`);
 
         if(!res.ok){
           const data = await res.json();
