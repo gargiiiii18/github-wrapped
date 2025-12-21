@@ -12,7 +12,6 @@ import { useState, useRef, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import LoadingScreen from '@/components/LoadingScreen';
 import toast from 'react-hot-toast';
-import FinalWrappedStory from '@/components/FinalWrappedStory';
 import DownloadImg from '@/components/DownloadImg';
 import LongestStreak from '@/components/LongestStreak';
 
