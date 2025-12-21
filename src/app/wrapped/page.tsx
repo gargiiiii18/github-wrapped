@@ -14,6 +14,7 @@ import LoadingScreen from '@/components/LoadingScreen';
 import toast from 'react-hot-toast';
 import DownloadImg from '@/components/DownloadImg';
 import LongestStreak from '@/components/LongestStreak';
+import { Suspense } from 'react';
 
 // interface ApIDataContextType {
 //       wrappedData : apiData | null;
@@ -133,123 +134,123 @@ export default function Wrapped() {
   }
 
   return (
-    <div className="min-h-screen bg-[#fefefe] flex flex-col">
-      {/* Fixed Header */}
-      {/* Fixed Header */}
-      <header className="text-center mt-2 py-6 px-4 shrink-0">
-        <div className="flex items-center justify-center gap-4 md:gap-6 mb-0">
-          <ProfilePhoto userPfpUrl={userPfpUrl} dimSmall={20} dimMed={22} dimLarge={28} />
-          <h1 className="font-hand text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-black sketchy-text leading-none m-0">
-            {userName ? userName : userLogin}'s GitHub Wrapped
-          </h1>
+      <div className="min-h-screen bg-[#fefefe] flex flex-col">
+        {/* Fixed Header */}
+        {/* Fixed Header */}
+        <header className="text-center mt-2 py-6 px-4 shrink-0">
+          <div className="flex items-center justify-center gap-4 md:gap-6 mb-0">
+            <ProfilePhoto userPfpUrl={userPfpUrl} dimSmall={20} dimMed={22} dimLarge={28} />
+            <h1 className="font-hand text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-black sketchy-text leading-none m-0">
+              {userName ? userName : userLogin}'s GitHub Wrapped
+            </h1>
+          </div>
+          <p className="font-sketch text-base sm:text-lg md:text-xl lg:text-2xl text-gray-700 m-0 leading-tight">
+            Your 2025 in code ✨
+          </p>
+        </header>
+
+        {/* Carousel Container - Compact */}
+        <div className="w-full flex justify-center items-start relative overflow-hidden min-h-0">
+          {/* Carousel */}
+          <div
+            ref={carouselRef}
+            className="w-full flex overflow-x-auto snap-x snap-mandatory scrollbar-hide items-start"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          >
+            {/* Slide 1: Total Contributions */}
+            <div className="min-w-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-2 min-h-[400px]">
+              <TotalCommits totalContributions={totalContributions} />
+            </div>
+
+            {/* Slide 2: Top Repos */}
+            <div className="min-w-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-2">
+              <TopRepos top5Repos={top5Repos} title='Top Repositories' />
+            </div>
+
+            {/* Slide 3: Languages */}
+            <div className="min-w-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-2">
+              <Languages langMap={langMap} title='Languages' />
+            </div>
+
+            {/* Slide 4: Misc Stats */}
+            <div className="min-w-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-2 min-h-[400px]">
+              <MiscStats totalStarsEarned={totalStarsEarned} />
+            </div>
+
+            {/* Slide 5: PR Stats */}
+            <div className="min-w-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-2 min-h-[400px]">
+              <PRStats prStats={prStats} />
+            </div>
+
+            {/* Slide 6: streak info */}
+            <div className="min-w-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-2 min-h-[400px]">
+              <LongestStreak longestStreak={streakStats.longestStreak} startDate={streakStats?.startDate} endDate={streakStats?.endDate} mostProductiveDay={streakStats?.mostProductiveDay} />
+            </div>
+
+            {/* Slide 7: Download*/}
+            <div className="min-w-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-2 min-h-[400px]">
+              {/* <TilesGraph /> */}
+              <DownloadImg
+                userName={userName}
+                userLogin={userLogin}
+                userPfpUrl={userPfpUrl}
+                totalContributions={totalContributions}
+                prStats={prStats}
+                langMap={langMap}
+                totalStarsEarned={totalStarsEarned}
+                top5Repos={top5Repos}
+                contributionsGraph={contributionsGraph}
+                streakStats={streakStats}
+              />
+            </div>
+          </div>
+
+
+
+          {/* Navigation Arrows - Desktop Only */}
+          <button
+            onClick={prevSlide}
+            disabled={currentSlide === 0}
+            className="hidden md:flex justify-center items-center absolute left-4 top-1/2 -translate-y-full z-10 bg-white/80 hover:bg-white border-2 border-black rounded-full p-3 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+            aria-label="Previous slide"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <button
+            onClick={nextSlide}
+            disabled={currentSlide === totalSlides - 1}
+            className="hidden md:flex absolute right-4 top-1/2 -translate-y-full z-10 bg-white/80 hover:bg-white border-2 border-black rounded-full p-3 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+            aria-label="Next slide"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+
+          {/* Dot Indicators - Desktop Only */}
+          <div className="hidden md:flex absolute bottom-4 left-1/2 -translate-x-1/2 z-10 gap-2">
+            {Array.from({ length: totalSlides }).map((_, index) => (
+              <button
+                key={index}
+                onClick={() => scrollToSlide(index)}
+                className={`w-2 h-2 rounded-full transition-all ${currentSlide === index
+                  ? 'bg-black w-8'
+                  : 'bg-gray-400 hover:bg-gray-600'
+                  }`}
+                aria-label={`Go to slide ${index + 1}`}
+              />
+            ))}
+          </div>
         </div>
-        <p className="font-sketch text-base sm:text-lg md:text-xl lg:text-2xl text-gray-700 m-0 leading-tight">
-          Your 2025 in code ✨
-        </p>
-      </header>
 
-      {/* Carousel Container - Compact */}
-      <div className="w-full flex justify-center items-start relative overflow-hidden min-h-0">
-        {/* Carousel */}
-        <div
-          ref={carouselRef}
-          className="w-full flex overflow-x-auto snap-x snap-mandatory scrollbar-hide items-start"
-          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-        >
-          {/* Slide 1: Total Contributions */}
-          <div className="min-w-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-2 min-h-[400px]">
-            <TotalCommits totalContributions={totalContributions} />
-          </div>
-
-          {/* Slide 2: Top Repos */}
-          <div className="min-w-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-2">
-            <TopRepos top5Repos={top5Repos} title='Top Repositories' />
-          </div>
-
-          {/* Slide 3: Languages */}
-          <div className="min-w-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-2">
-            <Languages langMap={langMap} title='Languages' />
-          </div>
-
-          {/* Slide 4: Misc Stats */}
-          <div className="min-w-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-2 min-h-[400px]">
-            <MiscStats totalStarsEarned={totalStarsEarned} />
-          </div>
-
-          {/* Slide 5: PR Stats */}
-          <div className="min-w-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-2 min-h-[400px]">
-            <PRStats prStats={prStats} />
-          </div>
-
-          {/* Slide 6: streak info */}
-          <div className="min-w-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-2 min-h-[400px]">
-            <LongestStreak longestStreak={streakStats.longestStreak} startDate={streakStats?.startDate} endDate={streakStats?.endDate} mostProductiveDay={streakStats?.mostProductiveDay} />
-          </div>
-
-          {/* Slide 7: Download*/}
-          <div className="min-w-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-2 min-h-[400px]">
-            {/* <TilesGraph /> */}
-            <DownloadImg
-              userName={userName}
-              userLogin={userLogin}
-              userPfpUrl={userPfpUrl}
-              totalContributions={totalContributions}
-              prStats={prStats}
-              langMap={langMap}
-              totalStarsEarned={totalStarsEarned}
-              top5Repos={top5Repos}
-              contributionsGraph={contributionsGraph}
-              streakStats={streakStats}
-            />
-          </div>
+        {/* Fixed Footer */}
+        <div className='m-1 md:m-3'>
+          <TilesGraph contributionsGraph={contributionsGraph} size='full' />
         </div>
-
-
-
-        {/* Navigation Arrows - Desktop Only */}
-        <button
-          onClick={prevSlide}
-          disabled={currentSlide === 0}
-          className="hidden md:flex justify-center items-center absolute left-4 top-1/2 -translate-y-full z-10 bg-white/80 hover:bg-white border-2 border-black rounded-full p-3 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-          aria-label="Previous slide"
-        >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-        </button>
-        <button
-          onClick={nextSlide}
-          disabled={currentSlide === totalSlides - 1}
-          className="hidden md:flex absolute right-4 top-1/2 -translate-y-full z-10 bg-white/80 hover:bg-white border-2 border-black rounded-full p-3 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-          aria-label="Next slide"
-        >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
-
-        {/* Dot Indicators - Desktop Only */}
-        <div className="hidden md:flex absolute bottom-4 left-1/2 -translate-x-1/2 z-10 gap-2">
-          {Array.from({ length: totalSlides }).map((_, index) => (
-            <button
-              key={index}
-              onClick={() => scrollToSlide(index)}
-              className={`w-2 h-2 rounded-full transition-all ${currentSlide === index
-                ? 'bg-black w-8'
-                : 'bg-gray-400 hover:bg-gray-600'
-                }`}
-              aria-label={`Go to slide ${index + 1}`}
-            />
-          ))}
-        </div>
+        <Footer />
       </div>
-
-      {/* Fixed Footer */}
-      <div className='m-1 md:m-3'>
-        <TilesGraph contributionsGraph={contributionsGraph} size='full' />
-      </div>
-      <Footer />
-    </div>
   );
 }
 
