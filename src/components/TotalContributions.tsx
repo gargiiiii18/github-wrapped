@@ -19,8 +19,7 @@ export default function TotalCommits({totalContributions, forceDesktop} : {total
         </span>
       </div>
       <p className={`font-sketch text-sm md:text-base text-gray-600 mt-3 ${forceDesktop ? 'text-base' : ''}`}>
-        {/* TODO: Add dynamic message based on commits */}
-        You've been busy! 🚀
+      {(totalContributions && totalContributions >= 50) && "You've been busy! 🚀"}
       </p>
     </StatCard>
   );

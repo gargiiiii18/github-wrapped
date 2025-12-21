@@ -13,9 +13,9 @@ export default function TilesGraph({contributionsGraph, size, forceDesktop} : {c
   const getIntensityColor = (intensity: number) => {
     const colors = [
       '#ebedf0', // No contributions
-      '#c6e48b', // Low
-      '#7bc96f', // Medium
-      '#239a3b', // High
+      '#9be9a8', // Low
+      '#30a14e', // Medium
+      '#216e39', // High
       '#196127', // Very high
     ];
     return colors[intensity];

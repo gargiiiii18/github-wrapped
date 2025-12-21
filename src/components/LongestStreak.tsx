@@ -2,9 +2,6 @@ import StatCard from './StatCard';
 
 export default function LongestStreak({longestStreak, startDate, endDate, mostProductiveDay} : {longestStreak?: number, startDate?: string | null, endDate?: string | null, mostProductiveDay? : string | null}) {
   // TODO: Replace with real data from API
-  const streakDays = 42; // Placeholder
-  const streakStart = "2024-03-15"; // Placeholder
-  const streakEnd = "2024-04-26"; // Placeholder
 
   return (
     <StatCard 

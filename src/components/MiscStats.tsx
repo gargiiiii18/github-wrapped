@@ -20,7 +20,7 @@ export default function TotalCommits({totalStarsEarned} : {totalStarsEarned?: nu
       </div>
       <p className="font-sketch text-sm md:text-base text-gray-600 mt-3">
         {/* TODO: Add dynamic message based on commits */}
-        You've been busy! 🚀
+          {(totalStarsEarned && totalStarsEarned > 0) && "You're doing good work! 💫"}
       </p>
     </StatCard>
   );
