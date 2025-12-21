@@ -276,7 +276,7 @@ export function getLongestStreak(contributionsGraph: contributionsGraph) {
     let currentStreak = 0;
     let longestStreak = 0;
     let maxContributions = 0;
-    let highestContributionDay: number | null = 0;
+    let highestContributionDay: number = 0;
     let highestContributionDate: string | null = null;
 
     let streakStart: string | null = null;
@@ -308,8 +308,8 @@ export function getLongestStreak(contributionsGraph: contributionsGraph) {
     }
 
     const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-
-    const mostProductiveDay: string | null = (highestContributionDay>0) ? daysOfWeek[highestContributionDay] : null;
+    
+    const mostProductiveDay: string | null = (highestContributionDay!=null) ? daysOfWeek[highestContributionDay] : null;
 
     return {
         longestStreak,
