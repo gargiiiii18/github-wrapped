@@ -1,36 +1,51 @@
-"use client"
+"use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { GitCommitIcon, GitHubMark } from "./icons";
 
 interface LoadingScreenProps {
-  messages: string[]
+  messages: string[];
 }
 
-export default function LoadingScreen({messages} : LoadingScreenProps) {
-
-  const[messageIndex, setMessageIndex] = useState<number>(0);
+export default function LoadingScreen({ messages }: LoadingScreenProps) {
+  const [messageIndex, setMessageIndex] = useState<number>(0);
+  const year = new Date().getFullYear();
 
   useEffect(() => {
-    if(messageIndex < messages.length-1){
-      const timer = setTimeout(() => setMessageIndex(messageIndex+1), 2000);
+    if (messageIndex < messages.length - 1) {
+      const timer = setTimeout(() => setMessageIndex((prev) => prev + 1), 2000);
       return () => clearTimeout(timer);
     }
   }, [messageIndex, messages.length]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="absolute inset-0 bg-[#fefefe] bg-opacity-80 backdrop-blur-sm" />
-      
-      <div className="relative hand-drawn-border bg-white p-8 md:p-12 max-w-sm w-full mx-4 rotate-[-0.5deg]">
-        <div className="flex flex-col items-center justify-center space-y-6">
-          <div className="relative w-16 h-16 md:w-20 md:h-20">
-            <div className="absolute inset-0 border-4 border-gray-200 rounded-full" />
-            <div className="absolute inset-0 border-4 border-transparent border-t-black rounded-full animate-spin" style={{ animationDuration: '0.8s' }} />
+    <div className="status-shell">
+      <nav className="nav-shell">
+        <Link className="brand" href="/" aria-label="GitHub Wrapped home">
+          <span className="brand-mark">
+            <GitHubMark size={19} />
+          </span>
+          <span>GITHUB / WRAPPED</span>
+        </Link>
+        <div className="nav-meta">
+          <span>{year} EDITION</span>
+        </div>
+      </nav>
+      <div className="status-body">
+        <div className="hero-grid" aria-hidden="true" />
+        <div className="status-card">
+          <div className="octocat-loader" aria-hidden="true">
+            <div className="octocat-loader-ring" />
+            <div className="octocat-loader-inner">
+              <img src="/octocat_without_bg.gif" alt="" />
+            </div>
           </div>
-          
-          <p className="font-sketch text-lg md:text-xl text-gray-700 text-center">
-            {messages[messageIndex]}
-          </p>
+          <div className="status-kicker" style={{ display: "inline-flex", alignItems: "center", gap: "7px" }}>
+            <GitCommitIcon size={13} /> FETCHING PUBLIC DATA
+          </div>
+          <p className="status-title">{messages[messageIndex]}</p>
+          <p className="status-sub">HANG TIGHT &middot; {year} EDITION</p>
         </div>
       </div>
     </div>

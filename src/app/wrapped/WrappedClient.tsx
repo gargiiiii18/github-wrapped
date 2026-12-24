@@ -1,257 +1,813 @@
-"use client"
+"use client";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
-import TotalCommits from '@/components/TotalContributions';
-import TopRepos from '@/components/TopRepos';
-import Languages from '@/components/Languages';
-import PRStats from '@/components/PRStats';
-import MiscStats from '@/components/MiscStats';
-import TilesGraph from '@/components/TilesGraph';
-import Footer from '@/components/Footer';
-import ProfilePhoto from '@/components/ProfilePhoto';
-import { apiData } from '../../../types/githubRepo';
-import { useState, useRef, useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
-import LoadingScreen from '@/components/LoadingScreen';
-import toast from 'react-hot-toast';
-import DownloadImg from '@/components/DownloadImg';
-import LongestStreak from '@/components/LongestStreak';
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import Link from "next/link";
+import toast from "react-hot-toast";
+import { apiData, topRepo, langStat, contributionDay } from "../../../types/githubRepo";
+import {
+  ArrowUpRight,
+  CalendarIcon,
+  CodeSquareIcon,
+  Download,
+  FlameIcon,
+  GitBranchIcon,
+  GitCommitIcon,
+  GitHubMark,
+  GitPullRequestIcon,
+  RepoIcon,
+  StarFillIcon,
+} from "@/components/icons";
+import LoadingScreen from "@/components/LoadingScreen";
 
-// interface ApIDataContextType {
-//       wrappedData : apiData | null;
-//       setWrappedData : (d: apiData | null) => void;
-//   }
+const THEME_LANG_COLORS = ["#b6ff43", "#a58bff", "#ff8a5b", "#5ce1e6", "#2e3945"];
+const TILE_PALETTE = ["#1e222b", "#35531a", "#598f27", "#84cc16", "#b6ff43"];
+const DAYS_OF_WEEK = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+// Octocat stickers used on the downloadable card.
+// Deliberately excludes octocat_without_bg.gif so the bottom octocat is not a repeat of the
+// one already used across the hero / share / loading sections. Uses most octocat images in /public.
+const OCTOCAT_SRCS = [
+  "/bouncercat.png",
+  "/cherryontop-o-cat.png",
+  "/dodgetocat_v2.png",
+  "/github-character.png",
+  "/octobiwan.jpg",
+  "/octocat_original.png",
+  "/okal-eltocat.jpg",
+  "/pusheencat.png",
+  "/spidertocat.png",
+];
+
+function splitDayName(day: string | null): [string, string] {
+  if (!day) return ["—", ""];
+  const upper = day.toUpperCase();
+  if (upper.endsWith("DAY") && upper.length > 3) {
+    return [upper.slice(0, -3), "DAY"];
+  }
+  return [upper, ""];
+}
+
+function getTileColor(count: number, maxCount: number): string {
+  if (count <= 0 || maxCount <= 0) return TILE_PALETTE[0];
+  const ratio = count / maxCount;
+  if (ratio <= 0.25) return TILE_PALETTE[1];
+  if (ratio <= 0.5) return TILE_PALETTE[2];
+  if (ratio <= 0.75) return TILE_PALETTE[3];
+  return TILE_PALETTE[4];
+}
+
+function loadCanvasImage(src: string, crossOrigin?: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    if (crossOrigin) {
+      img.crossOrigin = crossOrigin;
+    }
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
 
 export default function Wrapped() {
-
-  // const {wrappedData} = useWrapped();
   const searchParams = useSearchParams();
-
+  const router = useRouter();
   const [wrappedData, setWrappedData] = useState<apiData | null>(null);
-  const [isLoading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
+  const [avatarFailed, setAvatarFailed] = useState(false);
+  const [hoveredDay, setHoveredDay] = useState<contributionDay | null>(null);
+
+  const usernameParam = searchParams.get("user");
 
   useEffect(() => {
+    let active = true;
     const fetchWrappedData = async () => {
-
-      const username = searchParams.get("user");
+      if (!usernameParam) {
+        router.push("/");
+        return;
+      }
+      setLoading(true);
+      setErrorMsg(null);
+      setAvatarFailed(false);
       try {
-        const response = await fetch(`/api/wrapped?user=${username}`);
-
-        const userWrappedData = await response.json();
-
+        const response = await fetch(`/api/wrapped?user=${encodeURIComponent(usernameParam)}`);
+        const data = await response.json();
+        if (!active) return;
         if (!response.ok) {
-          toast.error(userWrappedData.error || "Failed to fetch user data");
+          const msg = data.error || "User does not exist";
+          toast.error(msg);
+          setErrorMsg(msg);
           setLoading(false);
           return;
         }
-
-        setWrappedData(userWrappedData);
+        setWrappedData(data);
         setLoading(false);
-
-        // if()
-      } catch (error) {
-        toast.error("Something went wrong")
-        console.log(error);
-      } finally {
+      } catch (e) {
+        if (!active) return;
+        console.log(e);
+        toast.error("Something went wrong");
+        setErrorMsg("Failed to fetch GitHub data. Please try again.");
         setLoading(false);
       }
-    }
+    };
     fetchWrappedData();
-  }, [searchParams]);
+    return () => {
+      active = false;
+    };
+  }, [usernameParam, router]);
 
-  const userName = wrappedData?.userName ?? null;
-  const userLogin = wrappedData?.userLogin ?? "";
-  const userPfpUrl = wrappedData?.userPfpUrl ?? "";
-  const totalContributions = wrappedData?.totalContributions ?? 0;
-  const top5Repos = wrappedData?.top5Repos2025 ?? [];
-  const prStats = {
-    prsOpened: wrappedData?.prData.prsOpened ?? 0,
-    prsMerged: wrappedData?.prData.prsMerged ?? 0,
-    prsReview: wrappedData?.prData.prsReview ?? 0,
-    prsReviewComments: wrappedData?.prData.prsReviewComments ?? 0
-  };
-  const totalStarsEarned = wrappedData?.totalStarsEarned ?? 0;
-  const langMap = wrappedData?.langMap ?? [];
-  // const longestStreak = wrappedData?.longestStreak;
-  const contributionsGraph = wrappedData?.contributionsGraph ?? { weeks: [] };
-  const streakStats = {
-    longestStreak: wrappedData?.streakStats.longestStreak ?? 0,
-    startDate: wrappedData?.streakStats.startDate ?? null,
-    endDate: wrappedData?.streakStats.endDate ?? null,
-    highestContributionDate: wrappedData?.streakStats.highestContributionDate ?? null,
-    mostProductiveDay: wrappedData?.streakStats.mostProductiveDay ?? null
-  }
+  const year = new Date().getFullYear();
 
-  const carouselRef = useRef<HTMLDivElement>(null);
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const totalSlides = 7;
+  const { allDays, maxDayCount, activeDaysCount } = useMemo(() => {
+    const days = wrappedData?.contributionsGraph?.weeks?.flatMap((w) => w.contributionDays) ?? [];
+    let max = 0;
+    let active = 0;
+    for (const d of days) {
+      if (d.contributionCount > max) max = d.contributionCount;
+      if (d.contributionCount > 0) active++;
+    }
+    return { allDays: days, maxDayCount: max, activeDaysCount: active };
+  }, [wrappedData]);
 
+  const miniBars = useMemo(() => {
+    if (allDays.length === 0) {
+      return [18, 28, 22, 41, 30, 52, 46, 68, 54, 79, 64, 88, 57, 73, 48, 62, 38, 55, 28, 44, 20, 35, 24, 31];
+    }
+    const bucketCount = 24;
+    const bucketSize = Math.max(1, Math.ceil(allDays.length / bucketCount));
+    const totals = Array.from({ length: bucketCount }, (_, i) => {
+      const slice = allDays.slice(i * bucketSize, (i + 1) * bucketSize);
+      return slice.reduce((sum, d) => sum + d.contributionCount, 0);
+    });
+    const max = Math.max(...totals, 1);
+    return totals.map((val) => Math.max(12, Math.round((val / max) * 92)));
+  }, [allDays]);
 
-  const scrollToSlide = (index: number) => {
-    if (carouselRef.current) {
-      const slideWidth = carouselRef.current.clientWidth;
-      carouselRef.current.scrollTo({
-        left: index * slideWidth,
-        behavior: 'smooth'
+  const productiveCount = useMemo(() => {
+    if (!wrappedData?.streakStats?.mostProductiveDay || allDays.length === 0) {
+      return 0;
+    }
+    const targetWeekday = DAYS_OF_WEEK.indexOf(wrappedData.streakStats.mostProductiveDay);
+    if (targetWeekday < 0) return 0;
+    return allDays
+      .filter((d) => d.weekday === targetWeekday)
+      .reduce((sum, d) => sum + d.contributionCount, 0);
+  }, [wrappedData, allDays]);
+
+  const donutBackground = useMemo(() => {
+    const langs = wrappedData?.langMap ?? [];
+    if (langs.length === 0) return "#2e3945";
+    let cursor = 0;
+    const stops = langs.map((item, idx) => {
+      const color = THEME_LANG_COLORS[idx % THEME_LANG_COLORS.length];
+      const start = cursor;
+      const end = Math.min(100, cursor + item.percent);
+      cursor = end;
+      return `${color} ${start}% ${end}%`;
+    });
+    if (cursor < 100) {
+      stops.push(`#2e3945 ${cursor}% 100%`);
+    }
+    return `conic-gradient(${stops.join(", ")})`;
+  }, [wrappedData]);
+
+  const downloadCard = useCallback(async () => {
+    if (!wrappedData) return;
+
+    const loaded = await Promise.all([
+      wrappedData.userPfpUrl ? loadCanvasImage(wrappedData.userPfpUrl, "anonymous") : Promise.resolve(null),
+      ...OCTOCAT_SRCS.map((src) => loadCanvasImage(src)),
+    ]);
+    const pfpImg = loaded[0] ?? null;
+    const octocatImgs = loaded.slice(1).filter((img): img is HTMLImageElement => img != null && img.naturalWidth > 0);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1350;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const background = ctx.createLinearGradient(0, 0, 1080, 1350);
+    background.addColorStop(0, "#10131a");
+    background.addColorStop(0.58, "#16122a");
+    background.addColorStop(1, "#0a1312");
+    ctx.fillStyle = background;
+    ctx.fillRect(0, 0, 1080, 1350);
+
+    const glow = ctx.createRadialGradient(860, 120, 0, 860, 120, 600);
+    glow.addColorStop(0, "rgba(182,255,67,.28)");
+    glow.addColorStop(1, "rgba(182,255,67,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 1080, 700);
+
+    ctx.strokeStyle = "rgba(255,255,255,.09)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(52, 52, 976, 1246);
+
+    ctx.fillStyle = "#b6ff43";
+    ctx.font = "700 26px Arial, sans-serif";
+    ctx.fillText(`GITHUB WRAPPED / ${year}`, 90, 116);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#a8adb8";
+    ctx.fillText(`@${wrappedData.userLogin}`, 990, 116);
+    ctx.textAlign = "left";
+
+    ctx.fillStyle = "#f5f7f2";
+    ctx.font = "800 92px Arial, sans-serif";
+    ctx.fillText("A YEAR OF", 86, 254);
+    ctx.fillText("BUILDING.", 86, 350);
+    ctx.fillStyle = "#a58bff";
+    ctx.fillText("SHIPPING.", 86, 446);
+    ctx.fillStyle = "#b6ff43";
+    ctx.fillText("REPEATING.", 86, 542);
+
+    // Top-right user profile avatar badge
+    const pfpCx = 826;
+    const pfpCy = 370;
+    const pfpR = 160;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(pfpCx + 8, pfpCy + 8, pfpR, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(165, 139, 255, 0.35)";
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(pfpCx, pfpCy, pfpR, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+
+    if (pfpImg && pfpImg.naturalWidth > 0) {
+      const scale = Math.max((pfpR * 2) / pfpImg.naturalWidth, (pfpR * 2) / pfpImg.naturalHeight);
+      const drawW = pfpImg.naturalWidth * scale;
+      const drawH = pfpImg.naturalHeight * scale;
+      ctx.drawImage(pfpImg, pfpCx - drawW / 2, pfpCy - drawH / 2, drawW, drawH);
+    } else {
+      ctx.fillStyle = "#a58bff";
+      ctx.fillRect(pfpCx - pfpR, pfpCy - pfpR, pfpR * 2, pfpR * 2);
+      ctx.fillStyle = "#111318";
+      ctx.font = "800 104px Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(wrappedData.userLogin.slice(0, 2).toUpperCase(), pfpCx, pfpCy + 4);
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+    }
+    ctx.restore();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(pfpCx, pfpCy, pfpR, 0, Math.PI * 2);
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "#b6ff43";
+    ctx.stroke();
+    ctx.restore();
+
+    const totalPRs = wrappedData.prData.prsOpened + wrappedData.prData.prsMerged;
+    const bestDayShort = wrappedData.streakStats.mostProductiveDay
+      ? wrappedData.streakStats.mostProductiveDay.slice(0, 3).toUpperCase()
+      : "—";
+
+    const boxes = [
+      {
+        x: 86,
+        y: 626,
+        w: 430,
+        h: 222,
+        label: "TOTAL CONTRIBUTIONS",
+        value: wrappedData.totalContributions.toLocaleString(),
+        color: "#b6ff43",
+      },
+      {
+        x: 540,
+        y: 626,
+        w: 454,
+        h: 222,
+        label: "LONGEST STREAK",
+        value: `${wrappedData.streakStats.longestStreak} days`,
+        color: "#a58bff",
+      },
+      {
+        x: 86,
+        y: 872,
+        w: 282,
+        h: 204,
+        label: "STARS EARNED",
+        value: wrappedData.totalStarsEarned.toLocaleString(),
+        color: "#ff8a5b",
+      },
+      {
+        x: 391,
+        y: 872,
+        w: 282,
+        h: 204,
+        label: "PULL REQUESTS",
+        value: String(totalPRs),
+        color: "#f5f7f2",
+      },
+      {
+        x: 696,
+        y: 872,
+        w: 298,
+        h: 204,
+        label: "BEST DAY",
+        value: bestDayShort,
+        color: "#b6ff43",
+      },
+    ];
+
+    boxes.forEach((box) => {
+      ctx.fillStyle = "rgba(255,255,255,.045)";
+      ctx.fillRect(box.x, box.y, box.w, box.h);
+      ctx.strokeStyle = "rgba(255,255,255,.1)";
+      ctx.strokeRect(box.x, box.y, box.w, box.h);
+      ctx.fillStyle = "#89909d";
+      ctx.font = "700 18px Arial, sans-serif";
+      ctx.fillText(box.label, box.x + 28, box.y + 44);
+      ctx.fillStyle = box.color;
+      ctx.font = box.w < 300 ? "800 50px Arial, sans-serif" : "800 64px Arial, sans-serif";
+      ctx.fillText(box.value, box.x + 28, box.y + 135);
+    });
+
+    ctx.fillStyle = "#89909d";
+    ctx.font = "700 18px Arial, sans-serif";
+    ctx.fillText("TOP LANGUAGES", 86, 1140);
+
+    let languageX = 86;
+    const maxLangX = octocatImgs.length > 0 ? 820 : 990;
+    wrappedData.langMap.slice(0, 3).forEach((language, idx) => {
+      ctx.font = "600 24px Arial, sans-serif";
+      const label = `${language.lang} ${language.percent}%`;
+      const itemWidth = Math.max(180, ctx.measureText(label).width + 58);
+      if (languageX + itemWidth > maxLangX) return;
+
+      const color = THEME_LANG_COLORS[idx % THEME_LANG_COLORS.length];
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(languageX + 8, 1192, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#f5f7f2";
+      ctx.fillText(label, languageX + 28, 1201);
+      languageX += itemWidth;
+    });
+
+    // Bottom octocat sticker row — one badge per octocat image from /public
+    if (octocatImgs.length > 0) {
+      const badgeR = 30;
+      const gap = 14;
+      const totalWidth = octocatImgs.length * badgeR * 2 + (octocatImgs.length - 1) * gap;
+      let startX = (1080 - totalWidth) / 2;
+      const centerY = 1240;
+
+      octocatImgs.forEach((img, i) => {
+        const cx = startX + i * (badgeR * 2 + gap) + badgeR;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, centerY, badgeR, 0, Math.PI * 2);
+        ctx.fillStyle = "#f4f3ef";
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#b6ff43";
+        ctx.stroke();
+        ctx.clip();
+
+        const scale = Math.min((badgeR * 2 - 12) / img.naturalWidth, (badgeR * 2 - 12) / img.naturalHeight);
+        const drawW = img.naturalWidth * scale;
+        const drawH = img.naturalHeight * scale;
+        ctx.drawImage(img, cx - drawW / 2, centerY - drawH / 2, drawW, drawH);
+        ctx.restore();
       });
-      setCurrentSlide(index);
     }
-  };
 
-  const handleScroll = () => {
-    if (carouselRef.current) {
-      const slideWidth = carouselRef.current.clientWidth;
-      const scrollLeft = carouselRef.current.scrollLeft;
-      const newSlide = Math.round(scrollLeft / slideWidth);
-      setCurrentSlide(newSlide);
-    }
-  };
+    ctx.fillStyle = "#59606c";
+    ctx.font = "600 19px Arial, sans-serif";
+    ctx.fillText("Made with GitHub Wrapped", 86, 1300);
+    ctx.textAlign = "right";
+    ctx.fillText("Keep building what matters.", 994, 1300);
 
-  useEffect(() => {
-    const carousel = carouselRef.current;
-    if (carousel) {
-      carousel.addEventListener('scroll', handleScroll);
-      return () => carousel.removeEventListener('scroll', handleScroll);
-    }
-  }, []);
+    const link = document.createElement("a");
+    link.download = `${wrappedData.userLogin}-github-wrapped-${year}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    setNotice("Your Wrapped card has been downloaded");
+    window.setTimeout(() => setNotice(""), 2400);
+  }, [wrappedData, year]);
 
-  const nextSlide = () => {
-    if (currentSlide < totalSlides - 1) {
-      scrollToSlide(currentSlide + 1);
-    }
-  };
-
-  const prevSlide = () => {
-    if (currentSlide > 0) {
-      scrollToSlide(currentSlide - 1);
-    }
-  };
-
-  if (!wrappedData) {
-    return (
-      <LoadingScreen messages={["Packing your Data", "Cooking your Data", "Unwrapping your Data"]} />
-    )
+  if (loading) {
+    return <LoadingScreen messages={["Packing your Data", "Cooking your Data", "Unwrapping your Data"]} />;
   }
+
+  if (errorMsg || !wrappedData) {
+    return (
+      <div className="status-shell">
+        <nav className="nav-shell">
+          <Link className="brand" href="/" aria-label="GitHub Wrapped home">
+            <span className="brand-mark">
+              <GitHubMark size={19} />
+            </span>
+            <span>GITHUB / WRAPPED</span>
+          </Link>
+          <div className="nav-meta">
+            <span>{year} EDITION</span>
+          </div>
+        </nav>
+        <div className="status-body">
+          <div className="hero-grid" aria-hidden="true" />
+          <div className="status-card">
+            <div className="status-kicker">UNWRAP FAILED</div>
+            <p className="status-title">{errorMsg || "Could not load user data"}</p>
+            <p className="status-sub">CHECK THE USERNAME AND TRY AGAIN</p>
+            <Link className="status-action" href="/">
+              TRY ANOTHER USERNAME <ArrowUpRight size={15} />
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const userLogin = wrappedData.userLogin;
+  const userPfpUrl = wrappedData.userPfpUrl;
+  const totalContributions = wrappedData.totalContributions;
+  const top5Repos: topRepo[] = wrappedData.top5Repos2025;
+  const prStats = wrappedData.prData;
+  const totalStarsEarned = wrappedData.totalStarsEarned;
+  const langMap: langStat[] = wrappedData.langMap;
+  const streakStats = wrappedData.streakStats;
+  const graphWeeks = wrappedData.contributionsGraph?.weeks ?? [];
+  const initials = userLogin.slice(0, 2).toUpperCase();
+  const totalPRs = prStats.prsOpened + prStats.prsMerged;
+
+  const [dayLine1, dayLine2] = splitDayName(streakStats.mostProductiveDay);
+  const activeSegments =
+    streakStats.longestStreak > 0
+      ? Math.min(14, Math.max(1, Math.round((streakStats.longestStreak / 30) * 14)))
+      : 0;
+  const streakMonth = streakStats.startDate
+    ? new Date(streakStats.startDate).toLocaleString("en-US", { month: "long", timeZone: "UTC" })
+    : null;
 
   return (
-      <div className="min-h-screen bg-[#fefefe] flex flex-col">
-        {/* Fixed Header */}
-        {/* Fixed Header */}
-        <header className="text-center mt-2 py-6 px-4 shrink-0">
-          <div className="flex items-center justify-center gap-4 md:gap-6 mb-0">
-            <ProfilePhoto userPfpUrl={userPfpUrl} dimSmall={20} dimMed={22} dimLarge={28} />
-            <h1 className="font-hand text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-black sketchy-text leading-none m-0">
-              {userName ? userName : userLogin}'s GitHub Wrapped
-            </h1>
+    <main id="top">
+      <nav className="nav-shell">
+        <Link className="brand" href="/" aria-label="GitHub Wrapped home">
+          <span className="brand-mark">
+            <GitHubMark size={19} />
+          </span>
+          <span>GITHUB / WRAPPED</span>
+        </Link>
+        <div className="nav-meta">
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "7px" }}>
+            <GitBranchIcon size={12} /> {year} EDITION
+          </span>
+          <button className="nav-download" onClick={downloadCard}>
+            <Download size={15} /> DOWNLOAD
+          </button>
+        </div>
+      </nav>
+
+      <section className="story-section">
+        <div className="section-heading">
+          <div>
+            <span className="section-kicker">
+              <GitCommitIcon size={13} /> 01 / THE OUTPUT
+            </span>
+            <h2>YOU SHOWED UP.</h2>
           </div>
-          <p className="font-sketch text-base sm:text-lg md:text-xl lg:text-2xl text-gray-700 m-0 leading-tight">
-            Your 2025 in code ✨
+          <div className="profile-pill">
+            <span className="avatar">
+              {userPfpUrl && !avatarFailed ? (
+                <img
+                  src={userPfpUrl}
+                  alt={`@${userLogin}`}
+                  onError={() => setAvatarFailed(true)}
+                />
+              ) : (
+                initials
+              )}
+            </span>
+            <span>
+              <small>WRAPPED FOR</small>
+              <strong>@{userLogin}</strong>
+            </span>
+          </div>
+        </div>
+
+        <div className="stats-grid">
+          <article className="stat-card contribution-card">
+            <span className="card-label">
+              <GitCommitIcon size={12} /> TOTAL CONTRIBUTIONS
+            </span>
+            <div className="big-number">{totalContributions.toLocaleString()}</div>
+            <p>
+              That&rsquo;s <strong>{(totalContributions / 365).toFixed(1)} contributions</strong> every single day.
+            </p>
+            <div className="mini-bars" aria-hidden="true">
+              {miniBars.map((height, index) => (
+                <span key={index} style={{ height: `${height}%`, animationDelay: `${index * 30}ms` }} />
+              ))}
+            </div>
+            <span className="corner-index">01</span>
+          </article>
+
+          <article className="stat-card streak-card">
+            <span className="card-label">
+              <FlameIcon size={12} className="flame-animate" /> LONGEST STREAK
+            </span>
+            <div className="streak-lockup">
+              <strong>{streakStats.longestStreak}</strong>
+              <span>
+                DAYS
+                <br />
+                IN A ROW
+              </span>
+            </div>
+            <div className="streak-track">
+              {Array.from({ length: 14 }).map((_, i) => (
+                <span key={i} className={i < activeSegments ? "active" : ""} />
+              ))}
+            </div>
+            <p>
+              {streakMonth ? (
+                <>
+                  You were unstoppable in <strong>{streakMonth}.</strong>
+                </>
+              ) : (
+                <>Every streak starts with one commit.</>
+              )}
+            </p>
+            <span className="corner-index">02</span>
+          </article>
+
+          <article className="stat-card day-card">
+            <span className="card-label">
+              <CalendarIcon size={12} /> MOST PRODUCTIVE DAY
+            </span>
+            <div className={`day-name ${dayLine1.length >= 6 ? "day-name-long" : ""}`}>
+              {dayLine1}
+              {dayLine2 ? (
+                <>
+                  <br />
+                  {dayLine2}
+                </>
+              ) : null}
+            </div>
+            <div className="day-footer">
+              <strong>{productiveCount.toLocaleString()}</strong>
+              <span>
+                CONTRIBUTIONS
+                <br />
+                ON {streakStats.mostProductiveDay ? `${streakStats.mostProductiveDay.toUpperCase()}S` : "YOUR BEST DAY"}
+              </span>
+            </div>
+            <span className="corner-index">03</span>
+          </article>
+        </div>
+
+        {graphWeeks.length > 0 && (
+          <div className="tiles-panel">
+            <div className="tiles-panel-header">
+              <span className="tiles-panel-title">
+                <CalendarIcon size={13} /> CONTRIBUTION TILES &middot; {year}
+              </span>
+              <span className="tiles-panel-status">
+                {hoveredDay
+                  ? `${hoveredDay.date} · ${hoveredDay.contributionCount} ${
+                      hoveredDay.contributionCount === 1 ? "CONTRIBUTION" : "CONTRIBUTIONS"
+                    }`
+                  : `${activeDaysCount} ACTIVE DAYS THIS YEAR`}
+              </span>
+              <div className="tiles-legend" aria-hidden="true">
+                <span>LESS</span>
+                {TILE_PALETTE.map((bg) => (
+                  <span key={bg} className="tiles-legend-swatch" style={{ backgroundColor: bg }} />
+                ))}
+                <span>MORE</span>
+              </div>
+            </div>
+            <div className="tiles-scroll">
+              <div className="tiles-grid" onMouseLeave={() => setHoveredDay(null)}>
+                {graphWeeks.map((week, weekIndex) => (
+                  <div key={weekIndex} className="tiles-week">
+                    {Array.from({ length: 7 }).map((_, dayIndex) => {
+                      const day = week.contributionDays.find((d) => d.weekday === dayIndex);
+                      const count = day?.contributionCount ?? 0;
+                      return (
+                        <div
+                          key={dayIndex}
+                          className="tiles-cell"
+                          style={{
+                            backgroundColor: getTileColor(count, maxDayCount),
+                            animationDelay: `${Math.min(weekIndex * 10, 520)}ms`,
+                          }}
+                          title={day ? `${day.date}: ${day.contributionCount} contributions` : undefined}
+                          onMouseEnter={() => {
+                            if (day) setHoveredDay(day);
+                          }}
+                        />
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section className="language-section">
+        <div className="section-heading inverse">
+          <div>
+            <span className="section-kicker">
+              <CodeSquareIcon size={13} /> 02 / YOUR TOOLKIT
+            </span>
+            <h2>
+              LANGUAGES
+              <br />
+              YOU SPOKE.
+            </h2>
+          </div>
+          <p>
+            Your code had a vocabulary.
+            <br />
+            These were your favorite words.
           </p>
-        </header>
-
-        {/* Carousel Container - Compact */}
-        <div className="w-full flex justify-center items-start relative overflow-hidden min-h-0">
-          {/* Carousel */}
-          <div
-            ref={carouselRef}
-            className="w-full flex overflow-x-auto snap-x snap-mandatory scrollbar-hide items-start"
-            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-          >
-            {/* Slide 1: Total Contributions */}
-            <div className="min-w-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-2 min-h-[400px]">
-              <TotalCommits totalContributions={totalContributions} />
-            </div>
-
-            {/* Slide 2: Top Repos */}
-            <div className="min-w-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-2">
-              <TopRepos top5Repos={top5Repos} title='Top Repositories' />
-            </div>
-
-            {/* Slide 3: Languages */}
-            <div className="min-w-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-2">
-              <Languages langMap={langMap} title='Languages' />
-            </div>
-
-            {/* Slide 4: Misc Stats */}
-            <div className="min-w-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-2 min-h-[400px]">
-              <MiscStats totalStarsEarned={totalStarsEarned} />
-            </div>
-
-            {/* Slide 5: PR Stats */}
-            <div className="min-w-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-2 min-h-[400px]">
-              <PRStats prStats={prStats} />
-            </div>
-
-            {/* Slide 6: streak info */}
-            <div className="min-w-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-2 min-h-[400px]">
-              <LongestStreak longestStreak={streakStats.longestStreak} startDate={streakStats?.startDate} endDate={streakStats?.endDate} mostProductiveDay={streakStats?.mostProductiveDay} />
-            </div>
-
-            {/* Slide 7: Download*/}
-            <div className="min-w-full snap-center flex items-center justify-center px-4 sm:px-6 lg:px-8 py-2 min-h-[400px]">
-              {/* <TilesGraph /> */}
-              <DownloadImg
-                userName={userName}
-                userLogin={userLogin}
-                userPfpUrl={userPfpUrl}
-                totalContributions={totalContributions}
-                prStats={prStats}
-                langMap={langMap}
-                totalStarsEarned={totalStarsEarned}
-                top5Repos={top5Repos}
-                contributionsGraph={contributionsGraph}
-                streakStats={streakStats}
-              />
+        </div>
+        <div className="language-layout">
+          <div className="donut-wrap">
+            <div className="donut" style={{ background: donutBackground }}>
+              <div>
+                <strong>{langMap.length}</strong>
+                <span>LANGUAGES</span>
+              </div>
             </div>
           </div>
-
-
-
-          {/* Navigation Arrows - Desktop Only */}
-          <button
-            onClick={prevSlide}
-            disabled={currentSlide === 0}
-            className="hidden md:flex justify-center items-center absolute left-4 top-1/2 -translate-y-full z-10 bg-white/80 hover:bg-white border-2 border-black rounded-full p-3 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-            aria-label="Previous slide"
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-          <button
-            onClick={nextSlide}
-            disabled={currentSlide === totalSlides - 1}
-            className="hidden md:flex absolute right-4 top-1/2 -translate-y-full z-10 bg-white/80 hover:bg-white border-2 border-black rounded-full p-3 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-            aria-label="Next slide"
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-
-          {/* Dot Indicators - Desktop Only */}
-          <div className="hidden md:flex absolute bottom-4 left-1/2 -translate-x-1/2 z-10 gap-2">
-            {Array.from({ length: totalSlides }).map((_, index) => (
-              <button
-                key={index}
-                onClick={() => scrollToSlide(index)}
-                className={`w-2 h-2 rounded-full transition-all ${currentSlide === index
-                  ? 'bg-black w-8'
-                  : 'bg-gray-400 hover:bg-gray-600'
-                  }`}
-                aria-label={`Go to slide ${index + 1}`}
-              />
-            ))}
+          <div className="language-list">
+            {langMap.length > 0 ? (
+              langMap.map((language, index) => {
+                const color = THEME_LANG_COLORS[index % THEME_LANG_COLORS.length];
+                return (
+                  <div className="language-row" key={language.lang}>
+                    <span className="language-rank">0{index + 1}</span>
+                    <span className="language-dot" style={{ background: color }} />
+                    <strong>{language.lang}</strong>
+                    <span className="language-line">
+                      <i style={{ width: `${language.percent}%`, background: color }} />
+                    </span>
+                    <b>{language.percent}%</b>
+                  </div>
+                );
+              })
+            ) : (
+              <div className="language-row">
+                <span className="language-rank">00</span>
+                <span className="language-dot" style={{ background: "#2e3945" }} />
+                <strong>No public language data</strong>
+                <span className="language-line">
+                  <i style={{ width: "0%", background: "#2e3945" }} />
+                </span>
+                <b>0%</b>
+              </div>
+            )}
           </div>
         </div>
+      </section>
 
-        {/* Fixed Footer */}
-        <div className='m-1 md:m-3'>
-          <TilesGraph contributionsGraph={contributionsGraph} size='full' />
+      <section className="repo-section">
+        <div className="section-heading">
+          <div>
+            <span className="section-kicker">
+              <RepoIcon size={13} /> 03 / THE HITS
+            </span>
+            <h2>YOUR TOP REPOS.</h2>
+          </div>
+          <p>
+            THE PROJECTS THAT
+            <br />
+            GOT PEOPLE TALKING.
+          </p>
         </div>
-        <Footer />
-      </div>
+
+        <div className="repo-list">
+          {top5Repos.length > 0 ? (
+            top5Repos.map((repo, index) => (
+              <a
+                className="repo-row"
+                key={repo.name}
+                href={`https://github.com/${userLogin}/${repo.name}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span className="repo-rank">0{index + 1}</span>
+                <div className="repo-main">
+                  <div className="repo-title-row">
+                    <RepoIcon size={16} />
+                    <h3>{repo.name}</h3>
+                  </div>
+                  <p>{repo.description || "No description provided."}</p>
+                </div>
+                <span className="repo-language">
+                  <GitCommitIcon size={13} style={{ color: THEME_LANG_COLORS[index % THEME_LANG_COLORS.length] }} />
+                  {repo.commits.toLocaleString()} commits
+                </span>
+                <span className="repo-stars">
+                  <StarFillIcon size={12} /> {repo.stars.toLocaleString()}
+                </span>
+                <ArrowUpRight size={24} />
+              </a>
+            ))
+          ) : (
+            <div className="repo-row">
+              <span className="repo-rank">00</span>
+              <div className="repo-main">
+                <div className="repo-title-row">
+                  <RepoIcon size={16} />
+                  <h3>No repositories found</h3>
+                </div>
+                <p>No public repositories with commits recorded this year.</p>
+              </div>
+              <span className="repo-language" />
+              <span className="repo-stars" />
+              <span />
+            </div>
+          )}
+        </div>
+
+        <div className="impact-grid">
+          <div>
+            <span>
+              <StarFillIcon size={12} /> TOTAL STARS EARNED
+            </span>
+            <strong>{totalStarsEarned.toLocaleString()}</strong>
+            <small>ACROSS ALL REPOSITORIES</small>
+          </div>
+          <div>
+            <span>
+              <GitPullRequestIcon size={12} /> PULL REQUESTS
+            </span>
+            <strong>{totalPRs.toLocaleString()}</strong>
+            <small>OPENED + MERGED</small>
+          </div>
+          <blockquote>
+            &ldquo;You didn&rsquo;t just write code.
+            <br />
+            <em>You built momentum.</em>&rdquo;
+          </blockquote>
+        </div>
+      </section>
+
+      <section className="share-section">
+        <div className="share-noise" />
+        <div className="share-octocat" aria-hidden="true">
+          <img src="/octocat_without_bg.gif" alt="" />
+        </div>
+        <span className="section-kicker">
+          <GitBranchIcon size={13} /> 04 / THAT&rsquo;S A WRAP
+        </span>
+        <h2>
+          YOUR YEAR.
+          <br />
+          <span>ONE FRAME.</span>
+        </h2>
+        <p>
+          Built things. Broke things. Learned everything.
+          <br />
+          Now show the world what you shipped.
+        </p>
+        <button className="download-button" onClick={downloadCard}>
+          <Download size={20} /> DOWNLOAD YOUR WRAPPED
+        </button>
+        <span className="download-detail">1080 &times; 1350 PNG &middot; READY TO SHARE</span>
+        <div className="share-tags">
+          <span>#GITHUBWRAPPED</span>
+          <span>#{year}INC0DE</span>
+          <span>#BUILDPUBLIC</span>
+        </div>
+      </section>
+
+      <footer>
+        <Link className="brand" href="/">
+          <span className="brand-mark">
+            <GitHubMark size={19} />
+          </span>
+          <span>GITHUB / WRAPPED</span>
+        </Link>
+        <span>UNOFFICIAL. BUILT FOR THE COMMUNITY.</span>
+        <a href="#top">BACK TO TOP &uarr;</a>
+      </footer>
+
+      {notice && (
+        <div className="toast" role="status">
+          {notice}
+        </div>
+      )}
+    </main>
   );
 }
-

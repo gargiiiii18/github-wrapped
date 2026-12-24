@@ -180,7 +180,7 @@ const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
         {/* Footer Tag */}
         <div className="text-center -mt-20 relative">
           <p className={`font-sketch text-xl md:text-2xl text-black/40 font-bold tracking-widest ${forceDesktop ? 'text-2xl' : ''}`}>
-            #GitHubWrapped2025
+            #GitHubWrapped{new Date().getFullYear()}
           </p>
           <svg className="absolute top-full left-1/2 -translate-x-1/2 w-32 h-2 text-black/20" viewBox="0 0 100 10" preserveAspectRatio="none">
             <path d="M0,5 Q50,10 100,5" stroke="currentColor" strokeWidth="2" fill="none" />

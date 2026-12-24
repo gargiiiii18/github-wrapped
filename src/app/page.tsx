@@ -1,42 +1,122 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import UsernameForm from '@/components/UsernameForm';
-import Footer from '@/components/Footer';
+import { FormEvent, useState } from 'react';
+import toast from 'react-hot-toast';
+import {
+  ArrowUpRight,
+  GitBranchIcon,
+  GitCommitIcon,
+  GitHubMark,
+  Spark,
+  TerminalIcon,
+} from '@/components/icons';
+
+const HERO_TILES = Array.from({ length: 84 }, (_, idx) => {
+  const hash = (idx * 37 + 13) % 11;
+  const level = hash === 0 ? 4 : hash <= 2 ? 3 : hash <= 5 ? 2 : 1;
+  const delay = ((idx % 12) * 0.22 + Math.floor(idx / 12) * 0.15).toFixed(2);
+  return { level, delay };
+});
 
 export default function Home() {
   const router = useRouter();
+  const [username, setUsername] = useState('');
+  const year = new Date().getFullYear();
 
-  const handleViewWrapped = (username: string) => {
-    // TODO: Implement navigation logic
-    // This function will navigate to /wrapped?user=USERNAME
-    // Placeholder for now - will be implemented later
-    router.push(`/wrapped?user=${encodeURIComponent(username)}`);
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const clean = username.trim().replace(/^@/, '');
+    if (!clean) {
+      toast.error('Please enter a GitHub username');
+      return;
+    }
+    router.push(`/wrapped?user=${encodeURIComponent(clean)}`);
   };
 
   return (
-    <div className="min-h-screen bg-[#fefefe] flex items-center justify-center py-8 md:py-12 px-4 sm:px-6 lg:px-8">
-      <div className="w-full max-w-4xl mx-auto text-center">
-        {/* Header */}
-        <header className="mb-8 md:mb-12 px-4">
-          <h1 className="font-hand text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold text-black sketchy-text mb-4">
-            GitHub Wrapped
-          </h1>
-          <p className="font-sketch text-lg sm:text-xl md:text-2xl text-gray-700 mb-2">
-            Discover your 2025 coding journey
-          </p>
-          <p className="font-sketch text-base sm:text-lg text-gray-600">
-            See your year in code, commits, and contributions ✨
-          </p>
-        </header>
-
-        {/* Username Form Card */}
-        <div className="flex justify-center mb-8 md:mb-12">
-          <UsernameForm onSubmit={handleViewWrapped} />
+    <main id="top">
+      <nav className="nav-shell">
+        <a className="brand" href="#top" aria-label="GitHub Wrapped home">
+          <span className="brand-mark">
+            <GitHubMark size={19} />
+          </span>
+          <span>GITHUB / WRAPPED</span>
+        </a>
+        <div className="nav-meta">
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+            <GitBranchIcon size={12} /> {year} EDITION
+          </span>
         </div>
+      </nav>
 
-      <Footer/>
-      </div>
-    </div>
+      <section className="hero hero-landing">
+        <div className="orb orb-one" />
+        <div className="orb orb-two" />
+        <div className="hero-tiles" aria-hidden="true">
+          {HERO_TILES.map((tile, idx) => (
+            <span
+              key={idx}
+              className={`hero-tile level-${tile.level}`}
+              style={{ animationDelay: `${tile.delay}s` }}
+            />
+          ))}
+        </div>
+        <div className="hero-grid" aria-hidden="true" />
+        <div className="hero-copy">
+          <div className="eyebrow">
+            <Spark size={15} /> YOUR YEAR IN OPEN SOURCE
+          </div>
+          <h1>
+            <span>CODE.</span>
+            <span className="outline-word">CREATE.</span>
+            <span className="accent-word">REPEAT.</span>
+          </h1>
+          <p className="hero-description">
+            Your commits tell a story. Let&rsquo;s make it worth sharing.
+          </p>
+          <form className="search-form" onSubmit={handleSubmit}>
+            <span className="at">@</span>
+            <input
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              aria-label="GitHub username"
+              placeholder="github username"
+              required
+            />
+            <button type="submit">
+              <GitCommitIcon size={14} /> UNWRAP MY YEAR <ArrowUpRight size={17} />
+            </button>
+          </form>
+          <p className="privacy-note" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '2px' }}>
+            <TerminalIcon size={11} style={{ marginRight: '6px', color: 'var(--lime)' }} />
+            No login required <span>&middot;</span> Public data only <span>&middot;</span> {year} Edition
+          </p>
+        </div>
+        <div className="hero-octocat" aria-hidden="true">
+          <div className="hero-octocat-ring">
+            <img src="/octocat_without_bg.gif" alt="" />
+          </div>
+          <div className="hero-octocat-meta">
+            <small>READY TO UNWRAP</small>
+            <strong>@{username.trim().replace(/^@/, '') || 'octocat'}</strong>
+          </div>
+        </div>
+        <div className="hero-index" aria-hidden="true">
+          01 &mdash; {String(year).slice(-2)}
+        </div>
+      </section>
+
+      <footer>
+        <div className="brand">
+          <span className="brand-mark">
+            <GitHubMark size={19} />
+          </span>
+          <span>GITHUB / WRAPPED</span>
+        </div>
+        <span>UNOFFICIAL. BUILT FOR THE COMMUNITY.</span>
+        <a href="#top">BACK TO TOP &uarr;</a>
+      </footer>
+    </main>
   );
 }

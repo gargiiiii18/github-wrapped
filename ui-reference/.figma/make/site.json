@@ -1,0 +1,10 @@
+{
+  "description": "Turn your GitHub activity into a creative yearly recap featuring contributions, top repositories, languages, stars, pull requests, streaks, and more, ready to share.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

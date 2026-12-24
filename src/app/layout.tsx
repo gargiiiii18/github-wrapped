@@ -1,23 +1,22 @@
 import type { Metadata } from "next";
-import { Caveat, Kalam } from "next/font/google";
+import { Inter, DM_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 
-const caveat = Caveat({
-  variable: "--font-caveat",
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
 });
 
-const kalam = Kalam({
-  variable: "--font-kalam",
+const dmMono = DM_Mono({
   subsets: ["latin"],
-  weight: ["300", "400", "700"],
+  variable: "--font-dmmono",
+  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
   title: "GitHub Wrapped",
-  description: "Your GitHub year in review - hand-drawn style",
+  description: "Your GitHub year in review",
 };
 
 export default function RootLayout({
@@ -27,10 +26,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${caveat.variable} ${kalam.variable} antialiased`}
-      >
-        <Toaster position="top-center"/>
+      <body className={`${inter.variable} ${dmMono.variable} antialiased`}>
+        <Toaster position="top-center" />
         {children}
       </body>
     </html>

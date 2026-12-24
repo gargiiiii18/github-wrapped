@@ -2,7 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { GitHubRepo, topRepo, commitData, contributionWeek, contributionDay, contributionsGraph } from "../../../../types/githubRepo";
 import { QUERY_CONTRIBUTION_CALENDAR, QUERY_CONTRIBUTIONS, QUERY_PRS, QUERY_USERPROFILE } from "../../../../GraphQL/queries";
 
-export async function fetchTop5Repos2025(username: string, githubToken: string | undefined){
+function getCurrentYearRange() {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const start = `${currentYear}-01-01T00:00:00Z`;
+  const end = `${currentYear}-12-31T23:59:59Z`;
+  return { start, end, year: currentYear };
+}
+
+export async function fetchTop5Repos2025(username: string, githubToken: string | undefined, startDate: string, endDate: string){
     let totalStarsEarned = 0;
     
     const langMap: Record<string, number> = {};
@@ -20,7 +28,7 @@ export async function fetchTop5Repos2025(username: string, githubToken: string |
 
         const repoData = await res.json();
 
-        const repos2025 = await repoData.filter((repo: { pushed_at: string | Date; updated_at: string | Date; }) => (new Date(repo.pushed_at) > new Date('2025-01-01') && new Date(repo.pushed_at) <= new Date('2025-12-31')) || (new Date(repo.updated_at) >= new Date('2025-01-01') && new Date(repo.updated_at) <= new Date('2025-12-31')));  
+        const repos2025 = await repoData.filter((repo: { pushed_at: string | Date; updated_at: string | Date; }) => (new Date(repo.pushed_at) > new Date(startDate) && new Date(repo.pushed_at) <= new Date(endDate)) || (new Date(repo.updated_at) >= new Date(startDate) && new Date(repo.updated_at) <= new Date(endDate)));  
 
         // console.log(repos2025);
         
@@ -28,7 +36,7 @@ export async function fetchTop5Repos2025(username: string, githubToken: string |
 const topRepos2025 = await Promise.all(
 
             repos2025.map(async (repo: GitHubRepo) => {
-                const commitsRes = await fetch(`https://api.github.com/repos/${username}/${repo.name}/commits?author=${username}&since=2025-01-01T00:00:00Z&until=2025-12-31T23:59:59Z&per_page=1`,
+                const commitsRes = await fetch(`https://api.github.com/repos/${username}/${repo.name}/commits?author=${username}&since=${startDate}&until=${endDate}&per_page=1`,
                     {
                         headers: {
                             "Authorization": `Bearer ${githubToken}`,
@@ -155,7 +163,7 @@ export async function fetchUserProfile(username: string, githubToken: string | u
     }
 }
 
-export async function fetchTotalContributions(username: string, githubToken: string | undefined) {
+export async function fetchTotalContributions(username: string, githubToken: string | undefined, from: string, to: string) {
     
     try {
 
@@ -167,7 +175,7 @@ export async function fetchTotalContributions(username: string, githubToken: str
         },
         body: JSON.stringify({
             query: QUERY_CONTRIBUTIONS,
-            variables: {username},
+            variables: {username, from, to},
         }),
     });
 
@@ -183,7 +191,7 @@ export async function fetchTotalContributions(username: string, githubToken: str
     
 }
 
-export async function fetchPRData(username: string, githubToken: string | undefined) {
+export async function fetchPRData(username: string, githubToken: string | undefined, from: string, to: string) {
     try {
    const res = await fetch("https://api.github.com/graphql", {
         method: 'POST',
@@ -193,7 +201,7 @@ export async function fetchPRData(username: string, githubToken: string | undefi
         },
         body: JSON.stringify({
             query: QUERY_PRS,
-            variables: {username},
+            variables: {username, from, to},
         }),
     });
 
@@ -202,12 +210,12 @@ export async function fetchPRData(username: string, githubToken: string | undefi
 
     const prsOpened = prData.data.user.prOpened.nodes.filter((pr: any) => {
         const created = new Date(pr.createdAt);
-        return created > new Date("2025-01-01") && created < new Date("2025-12-31")
+        return created > new Date(from) && created < new Date(to)
     }).length;
 
     const prsMerged = prData.data.user.prMerged.nodes.filter((pr: any) => {
         const merged = new Date(pr.mergedAt);
-        return merged > new Date("2025-01-01") && merged < new Date("2025-12-31")
+        return merged > new Date(from) && merged < new Date(to)
     }).length;
 
     return {
@@ -222,7 +230,7 @@ export async function fetchPRData(username: string, githubToken: string | undefi
     }
 }
 
-export async function getContributionsGraph(username: string, githubToken: string | undefined) : Promise<contributionsGraph>{
+export async function getContributionsGraph(username: string, githubToken: string | undefined, from: string, to: string) : Promise<contributionsGraph>{
     try {
         const res = await fetch("https://api.github.com/graphql", {
         method: 'POST',
@@ -234,8 +242,8 @@ export async function getContributionsGraph(username: string, githubToken: strin
             query: QUERY_CONTRIBUTION_CALENDAR,
             variables: {
                 username,
-                from: "2025-01-01T00:00:00Z",
-                to: "2025-12-31T23:59:59Z"
+                from,
+                to
             },
         }),
     });
@@ -337,17 +345,19 @@ export async function GET(req: NextRequest) {
             return NextResponse.json({error: "No username Provided"}, {status: 404});
         }
         
+        const {start: from, end: to} = getCurrentYearRange();
+
         const userDetails = await fetchUserProfile(username, githubToken);
 
         const {userName, userLogin, userPfpUrl} =  userDetails;
 
 
-        const {totalContributions} = await fetchTotalContributions(username, githubToken);
-        const {top5Repos2025, totalStarsEarned, sortedLangMap} = await fetchTop5Repos2025(username, githubToken);
-        const contributionsGraph = await getContributionsGraph(username, githubToken);
+        const {totalContributions} = await fetchTotalContributions(username, githubToken, from, to);
+        const {top5Repos2025, totalStarsEarned, sortedLangMap} = await fetchTop5Repos2025(username, githubToken, from, to);
+        const contributionsGraph = await getContributionsGraph(username, githubToken, from, to);
         const {longestStreak, startDate, endDate,  highestContributionDate,  mostProductiveDay} = contributionsGraph?.weeks.length ? getLongestStreak(contributionsGraph) : {longestStreak: 0, startDate: null, endDate: null};
         // const totalContributions = userStats.
-        const {prsOpened, prsMerged, prsReview, prsReviewComments} = await fetchPRData(username, githubToken);
+        const {prsOpened, prsMerged, prsReview, prsReviewComments} = await fetchPRData(username, githubToken, from, to);
 
         return NextResponse.json({status: 200, message: "Data fetched", 
                 // repos2025: repos2025,

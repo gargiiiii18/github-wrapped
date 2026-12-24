@@ -1,9 +1,9 @@
 export const QUERY_CONTRIBUTIONS = `
-  query($username: String!){
+  query($username: String!, $from: DateTime!, $to: DateTime!){
     user(login: $username){
       contributionsCollection(
-        from: "2025-01-01T00:00:00Z"
-        to: "2025-12-31T23:59:59Z"
+        from: $from
+        to: $to
       ) {
         contributionCalendar {
           totalContributions
@@ -24,27 +24,27 @@ query($username: String!) {
 `
 
 export const QUERY_PRS = `
-query($username: String!) {
+query($username: String!, $from: DateTime!, $to: DateTime!) {
   user(login: $username) {
 
-    # PRs opened by the user in 2025
+    # PRs opened by the user
     prOpened: pullRequests(first: 100, orderBy: {field: CREATED_AT, direction: ASC}) {
       nodes {
         createdAt
       }
     }
 
-    # PRs merged by the user in 2025
+    # PRs merged by the user
     prMerged: pullRequests(first: 100, states: MERGED, orderBy: {field: CREATED_AT, direction: ASC}) {
       nodes {
         mergedAt
       }
     }
 
-    # PR reviews and comments in 2025
+    # PR reviews and comments
     contributionsCollection(
-      from: "2025-01-01T00:00:00Z"
-      to: "2025-12-31T23:59:59Z"
+      from: $from
+      to: $to
     ) {
       prReviewed: pullRequestReviewContributions {
         totalCount

@@ -82,7 +82,7 @@ export default function TilesGraph({contributionsGraph, size, forceDesktop} : {c
         </div>
 
         <p className={`font-sketch text-xs md:text-sm text-gray-500 text-center mt-4 ${forceDesktop ? 'text-sm' : ''}`}>
-          Jan 1 - Dec 31, 2025
+          Jan 1 - Dec 31, {new Date().getFullYear()}
         </p>
       </div>
     </div>
