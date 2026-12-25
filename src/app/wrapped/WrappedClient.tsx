@@ -56,6 +56,22 @@ function splitDayName(day: string | null): [string, string] {
   return [upper, ""];
 }
 
+// Quote shown next to the stars and pull requests on the repos slide.
+// It changes with the year's stats: harder to reach tiers get praise, low
+// activity gets an encouraging nudge for next year.
+function getRepoQuote(totalContributions: number, totalStars: number, totalPRs: number): { main: string; accent: string } {
+  if (totalContributions === 0 && totalStars === 0 && totalPRs === 0) {
+    return { main: "Every journey starts at zero.", accent: "Make next year your best one." };
+  }
+  if (totalContributions >= 150 || totalStars >= 25 || totalPRs >= 15) {
+    return { main: "You didn't just write code.", accent: "You built momentum." };
+  }
+  if (totalContributions >= 30 || totalStars >= 5 || totalPRs >= 3) {
+    return { main: "You kept shipping this year.", accent: "Aim even higher next year." };
+  }
+  return { main: "Small steps still count.", accent: "Keep building next year." };
+}
+
 function getTileColor(count: number, maxCount: number): string {
   if (count <= 0 || maxCount <= 0) return TILE_PALETTE[0];
   const ratio = count / maxCount;
@@ -555,6 +571,7 @@ export default function Wrapped() {
   const graphWeeks = wrappedData.contributionsGraph?.weeks ?? [];
   const initials = userLogin.slice(0, 2).toUpperCase();
   const totalPRs = prStats.prsOpened + prStats.prsMerged;
+  const repoQuote = getRepoQuote(totalContributions, totalStarsEarned, totalPRs);
 
   const [dayLine1, dayLine2] = splitDayName(streakStats.mostProductiveDay);
   const activeSegments =
@@ -909,9 +926,9 @@ export default function Wrapped() {
             <small>OPENED + MERGED</small>
           </div>
           <blockquote>
-            &ldquo;You didn&rsquo;t just write code.
+            &ldquo;{repoQuote.main}
             <br />
-            <em>You built momentum.</em>&rdquo;
+            <em>{repoQuote.accent}</em>&rdquo;
           </blockquote>
         </div>
       </section>
