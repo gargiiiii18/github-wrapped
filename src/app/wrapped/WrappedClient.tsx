@@ -56,21 +56,40 @@ function splitDayName(day: string | null): [string, string] {
   return [upper, ""];
 }
 
+// Performance tier for the year's stats. Low tiers get encouraging words,
+// high tiers get praise.
+type PerformanceTier = "starter" | "low" | "mid" | "high";
+
+function getPerformanceTier(totalContributions: number, totalStars: number, totalPRs: number): PerformanceTier {
+  if (totalContributions === 0 && totalStars === 0 && totalPRs === 0) return "starter";
+  if (totalContributions >= 150 || totalStars >= 25 || totalPRs >= 15) return "high";
+  if (totalContributions >= 30 || totalStars >= 5 || totalPRs >= 3) return "mid";
+  return "low";
+}
+
 // Quote shown next to the stars and pull requests on the repos slide.
-// It changes with the year's stats: harder to reach tiers get praise, low
-// activity gets an encouraging nudge for next year.
-function getRepoQuote(totalContributions: number, totalStars: number, totalPRs: number): { main: string; accent: string } {
-  if (totalContributions === 0 && totalStars === 0 && totalPRs === 0) {
-    return { main: "Every journey starts at zero.", accent: "Make next year your best one." };
+// It looks only at stars and PRs, the two numbers beside it, so 0 and 0
+// always gets an encouraging line.
+function getRepoQuote(totalStars: number, totalPRs: number): { main: string; accent: string } {
+  if (totalStars === 0 && totalPRs === 0) {
+    return { main: "Every great repo starts small.", accent: "Make next year the loud one." };
   }
-  if (totalContributions >= 150 || totalStars >= 25 || totalPRs >= 15) {
+  if (totalStars >= 25 || totalPRs >= 15) {
     return { main: "You didn't just write code.", accent: "You built momentum." };
   }
-  if (totalContributions >= 30 || totalStars >= 5 || totalPRs >= 3) {
+  if (totalStars >= 5 || totalPRs >= 3) {
     return { main: "You kept shipping this year.", accent: "Aim even higher next year." };
   }
   return { main: "Small steps still count.", accent: "Keep building next year." };
 }
+
+// Headline lines on the downloadable card (white, purple, lime).
+const CARD_HEADLINES: Record<PerformanceTier, [string, string, string]> = {
+  starter: ["PAUSING.", "PLANNING.", "BEGINNING."],
+  low: ["TRYING.", "LEARNING.", "GROWING."],
+  mid: ["BUILDING.", "LEARNING.", "SHIPPING."],
+  high: ["BUILDING.", "SHIPPING.", "REPEATING."],
+};
 
 function getTileColor(count: number, maxCount: number): string {
   if (count <= 0 || maxCount <= 0) return TILE_PALETTE[0];
@@ -341,14 +360,23 @@ export default function Wrapped() {
     ctx.fillText(`@${wrappedData.userLogin}`, 990, 116);
     ctx.textAlign = "left";
 
+    const cardHeadline =
+      CARD_HEADLINES[
+        getPerformanceTier(
+          wrappedData.totalContributions,
+          wrappedData.totalStarsEarned,
+          wrappedData.prData.prsOpened + wrappedData.prData.prsMerged
+        )
+      ];
+
     ctx.fillStyle = "#f5f7f2";
     ctx.font = "800 92px Arial, sans-serif";
     ctx.fillText("A YEAR OF", 86, 254);
-    ctx.fillText("BUILDING.", 86, 350);
+    ctx.fillText(cardHeadline[0], 86, 350);
     ctx.fillStyle = "#a58bff";
-    ctx.fillText("SHIPPING.", 86, 446);
+    ctx.fillText(cardHeadline[1], 86, 446);
     ctx.fillStyle = "#b6ff43";
-    ctx.fillText("REPEATING.", 86, 542);
+    ctx.fillText(cardHeadline[2], 86, 542);
 
     // Top-right user profile avatar badge
     const pfpCx = 826;
@@ -571,7 +599,7 @@ export default function Wrapped() {
   const graphWeeks = wrappedData.contributionsGraph?.weeks ?? [];
   const initials = userLogin.slice(0, 2).toUpperCase();
   const totalPRs = prStats.prsOpened + prStats.prsMerged;
-  const repoQuote = getRepoQuote(totalContributions, totalStarsEarned, totalPRs);
+  const repoQuote = getRepoQuote(totalStarsEarned, totalPRs);
 
   const [dayLine1, dayLine2] = splitDayName(streakStats.mostProductiveDay);
   const activeSegments =
