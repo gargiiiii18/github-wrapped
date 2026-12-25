@@ -1244,7 +1244,6 @@ export default function Wrapped() {
           <span>GITHUB / WRAPPED</span>
         </Link>
         <span>UNOFFICIAL. BUILT FOR THE COMMUNITY.</span>
-        <a href="#top">BACK TO TOP &uarr;</a>
       </footer>
         </div>
         </div>

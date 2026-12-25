@@ -36,7 +36,9 @@ export default function Home() {
   };
 
   return (
-    <main id="top">
+    <main id="top" className="landing-main">
+      <div className="landing-backdrop" aria-hidden="true" />
+      <div className="landing-frame">
       <nav className="nav-shell">
         <a className="brand" href="#top" aria-label="GitHub Wrapped home">
           <span className="brand-mark">
@@ -119,8 +121,8 @@ export default function Home() {
           <span>GITHUB / WRAPPED</span>
         </div>
         <span>UNOFFICIAL. BUILT FOR THE COMMUNITY.</span>
-        <a href="#top">BACK TO TOP &uarr;</a>
       </footer>
+      </div>
     </main>
   );
 }
