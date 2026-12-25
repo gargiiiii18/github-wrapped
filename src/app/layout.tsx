@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, DM_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
+import MusicPlayer from "@/components/MusicPlayer";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -29,6 +30,7 @@ export default function RootLayout({
       <body className={`${inter.variable} ${dmMono.variable} antialiased`}>
         <Toaster position="top-center" />
         {children}
+        <MusicPlayer />
       </body>
     </html>
   );

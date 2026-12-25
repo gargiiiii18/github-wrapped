@@ -3,6 +3,7 @@
 export const dynamic = "force-dynamic";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
+import type { CSSProperties } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import toast from "react-hot-toast";
@@ -213,6 +214,61 @@ function downscaleForCanvas(source: HTMLCanvasElement, targetW: number, targetH:
   return cur;
 }
 
+// Time each slide stays on screen before it auto-advances (ms).
+// The last slide has no auto-advance; its value drives the progress bar only.
+const SLIDE_DURATIONS = [7600, 7200, 8200, 9000];
+const LAST_SLIDE = SLIDE_DURATIONS.length - 1;
+
+// Tiles of the "wall" that crumbles off each stat card when it reveals.
+const CARD_WALL_TILES = Array.from({ length: 30 }, (_, i) => {
+  const r1 = ((i * 47) % 23) / 23;
+  const r2 = ((i * 71 + 5) % 29) / 29;
+  const r3 = ((i * 31 + 11) % 17) / 17;
+  return {
+    tx: `${Math.round((r1 - 0.5) * 70)}px`,
+    ty: `${Math.round(40 + r2 * 150)}px`,
+    rot: `${Math.round((r3 - 0.5) * 100)}deg`,
+    d: `${(r2 * 0.45 + (i % 5) * 0.05).toFixed(2)}s`,
+  };
+});
+
+// Replay the card reveal when a stat card is tapped.
+function replayReveal(el: HTMLElement | null) {
+  if (!el) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  el.classList.remove("is-revealed");
+  void el.offsetWidth;
+  el.classList.add("is-revealed");
+}
+
+// Count from 0 to value when active turns true.
+function CountUp({ value, active, duration = 1400 }: { value: number; active: boolean; duration?: number }) {
+  const [display, setDisplay] = useState(0);
+
+  useEffect(() => {
+    if (!active) {
+      setDisplay(0);
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setDisplay(value);
+      return;
+    }
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplay(Math.round(value * eased));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value, active, duration]);
+
+  return <>{display.toLocaleString()}</>;
+}
+
 export default function Wrapped() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -222,6 +278,8 @@ export default function Wrapped() {
   const [notice, setNotice] = useState("");
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [hoveredDay, setHoveredDay] = useState<contributionDay | null>(null);
+  const [impactActive, setImpactActive] = useState(false);
+  const [slide, setSlide] = useState(0);
 
   const usernameParam = searchParams.get("user");
 
@@ -261,6 +319,59 @@ export default function Wrapped() {
       active = false;
     };
   }, [usernameParam, router]);
+
+  // Story layout: the active slide runs its reveal animations, then auto-advances.
+  useEffect(() => {
+    if (!wrappedData) return;
+    const slideEls = Array.from(document.querySelectorAll<HTMLElement>(".story-slide"));
+    const active = slideEls[slide];
+    if (!active) return;
+
+    document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((node) => {
+      node.classList.remove("is-visible", "is-revealed");
+    });
+    setImpactActive(false);
+
+    const revealAll = () => {
+      active.querySelectorAll<HTMLElement>("[data-reveal]").forEach((node) => {
+        node.classList.add("is-visible", "is-revealed");
+      });
+      if (active.querySelector(".impact-grid")) setImpactActive(true);
+    };
+
+    let raf1 = 0;
+    let raf2 = 0;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      revealAll();
+    } else {
+      raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(revealAll);
+      });
+    }
+
+    let advanceTimer = 0;
+    if (slide < LAST_SLIDE) {
+      advanceTimer = window.setTimeout(() => {
+        setSlide((s) => (s < LAST_SLIDE ? s + 1 : s));
+      }, SLIDE_DURATIONS[slide]);
+    }
+
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+      clearTimeout(advanceTimer);
+    };
+  }, [slide, wrappedData]);
+
+  // Arrow keys move between story slides.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "ArrowRight") setSlide((s) => Math.min(LAST_SLIDE, s + 1));
+      if (event.key === "ArrowLeft") setSlide((s) => Math.max(0, s - 1));
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const year = new Date().getFullYear();
 
@@ -611,7 +722,7 @@ export default function Wrapped() {
     : null;
 
   return (
-    <main id="top">
+    <main id="top" className="story-main">
       <nav className="nav-shell">
         <Link className="brand" href="/" aria-label="GitHub Wrapped home">
           <span className="brand-mark">
@@ -629,13 +740,50 @@ export default function Wrapped() {
         </div>
       </nav>
 
-      <section className="story-section">
+      <div className="story-viewer" data-slide={slide}>
+        <div className="story-backdrop" aria-hidden="true" />
+        <div className="story-stage">
+        <div className="story-progress" aria-hidden="true">
+          {SLIDE_DURATIONS.map((duration, index) => (
+            <span
+              key={index}
+              className={`story-progress-seg${index < slide ? " is-done" : ""}${index === slide ? " is-active" : ""}`}
+            >
+              {index === slide && <i style={{ animationDuration: `${duration}ms` }} />}
+            </span>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="story-nav story-nav-prev"
+          onClick={() => setSlide((s) => Math.max(0, s - 1))}
+          disabled={slide === 0}
+          aria-label="Previous slide"
+        >
+          <span aria-hidden="true">&larr;</span>
+        </button>
+        <button
+          type="button"
+          className="story-nav story-nav-next"
+          onClick={() => setSlide((s) => Math.min(LAST_SLIDE, s + 1))}
+          disabled={slide === LAST_SLIDE}
+          aria-label="Next slide"
+        >
+          <span aria-hidden="true">&rarr;</span>
+        </button>
+
+        <div className={`story-slide${slide === 0 ? " is-active" : ""}`}>
+      <section className="story-section" data-reveal>
         <div className="section-heading">
           <div>
             <span className="section-kicker">
               <GitCommitIcon size={13} /> 01 / THE OUTPUT
             </span>
-            <h2>YOU SHOWED UP.</h2>
+            <h2>
+              <span className="h-mask">
+                <span>YOU SHOWED UP.</span>
+              </span>
+            </h2>
           </div>
           <div className="slide-octocats slide-octocats-story" aria-hidden="true">
             {SHOWED_UP_OCTOCATS.map((src, i) => (
@@ -671,7 +819,20 @@ export default function Wrapped() {
         </div>
 
         <div className="stats-grid">
-          <article className="stat-card contribution-card">
+          <article
+            className="stat-card contribution-card"
+            data-reveal
+            role="button"
+            tabIndex={0}
+            aria-label="Reveal total contributions"
+            onClick={(e) => replayReveal(e.currentTarget)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                replayReveal(e.currentTarget);
+              }
+            }}
+          >
             <span className="card-label">
               <GitCommitIcon size={12} /> TOTAL CONTRIBUTIONS
             </span>
@@ -685,9 +846,27 @@ export default function Wrapped() {
               ))}
             </div>
             <span className="corner-index">01</span>
+            <div className="card-wall" aria-hidden="true">
+              {CARD_WALL_TILES.map((tile, i) => (
+                <span key={i} style={{ "--tx": tile.tx, "--ty": tile.ty, "--rot": tile.rot, "--d": tile.d } as CSSProperties} />
+              ))}
+            </div>
           </article>
 
-          <article className="stat-card streak-card">
+          <article
+            className="stat-card streak-card"
+            data-reveal
+            role="button"
+            tabIndex={0}
+            aria-label="Reveal longest streak"
+            onClick={(e) => replayReveal(e.currentTarget)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                replayReveal(e.currentTarget);
+              }
+            }}
+          >
             <span className="card-label">
               <FlameIcon size={12} className="flame-animate" /> LONGEST STREAK
             </span>
@@ -714,9 +893,27 @@ export default function Wrapped() {
               )}
             </p>
             <span className="corner-index">02</span>
+            <div className="card-wall" aria-hidden="true">
+              {CARD_WALL_TILES.map((tile, i) => (
+                <span key={i} style={{ "--tx": tile.tx, "--ty": tile.ty, "--rot": tile.rot, "--d": tile.d } as CSSProperties} />
+              ))}
+            </div>
           </article>
 
-          <article className="stat-card day-card">
+          <article
+            className="stat-card day-card"
+            data-reveal
+            role="button"
+            tabIndex={0}
+            aria-label="Reveal most productive day"
+            onClick={(e) => replayReveal(e.currentTarget)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                replayReveal(e.currentTarget);
+              }
+            }}
+          >
             <span className="card-label">
               <CalendarIcon size={12} /> MOST PRODUCTIVE DAY
             </span>
@@ -738,11 +935,16 @@ export default function Wrapped() {
               </span>
             </div>
             <span className="corner-index">03</span>
+            <div className="card-wall" aria-hidden="true">
+              {CARD_WALL_TILES.map((tile, i) => (
+                <span key={i} style={{ "--tx": tile.tx, "--ty": tile.ty, "--rot": tile.rot, "--d": tile.d } as CSSProperties} />
+              ))}
+            </div>
           </article>
         </div>
 
         {graphWeeks.length > 0 && (
-          <div className="tiles-panel">
+          <div className="tiles-panel" data-reveal>
             <div className="tiles-panel-header">
               <span className="tiles-panel-title">
                 <CalendarIcon size={13} /> CONTRIBUTION TILES &middot; {year}
@@ -791,17 +993,22 @@ export default function Wrapped() {
           </div>
         )}
       </section>
+        </div>
 
-      <section className="language-section">
+        <div className={`story-slide${slide === 1 ? " is-active" : ""}`}>
+      <section className="language-section" data-reveal>
         <div className="section-heading inverse">
           <div>
             <span className="section-kicker">
               <CodeSquareIcon size={13} /> 02 / YOUR TOOLKIT
             </span>
             <h2>
-              LANGUAGES
-              <br />
-              YOU SPOKE.
+              <span className="h-mask">
+                <span>LANGUAGES</span>
+              </span>
+              <span className="h-mask">
+                <span style={{ animationDelay: "0.12s" }}>YOU SPOKE.</span>
+              </span>
             </h2>
           </div>
           <p>
@@ -824,7 +1031,7 @@ export default function Wrapped() {
             ))}
           </div>
         </div>
-        <div className="language-layout">
+        <div className="language-layout" data-reveal>
           <div className="donut-wrap">
             <div className="donut" style={{ background: donutBackground }}>
               <div>
@@ -837,8 +1044,13 @@ export default function Wrapped() {
             {langMap.length > 0 ? (
               langMap.map((language, index) => {
                 const color = THEME_LANG_COLORS[index % THEME_LANG_COLORS.length];
+                const rowDelay = ((langMap.length - 1 - index) * 0.32).toFixed(2);
                 return (
-                  <div className="language-row" key={language.lang}>
+                  <div
+                    className={`language-row${index === 0 ? " is-champion" : ""}`}
+                    key={language.lang}
+                    style={{ "--row-delay": `${rowDelay}s` } as CSSProperties}
+                  >
                     <span className="language-rank">0{index + 1}</span>
                     <span className="language-dot" style={{ background: color }} />
                     <strong>{language.lang}</strong>
@@ -863,14 +1075,20 @@ export default function Wrapped() {
           </div>
         </div>
       </section>
+        </div>
 
-      <section className="repo-section">
+        <div className={`story-slide${slide === 2 ? " is-active" : ""}`}>
+      <section className="repo-section" data-reveal>
         <div className="section-heading">
           <div>
             <span className="section-kicker">
               <RepoIcon size={13} /> 03 / THE HITS
             </span>
-            <h2>YOUR TOP REPOS.</h2>
+            <h2>
+              <span className="h-mask">
+                <span>YOUR TOP REPOS.</span>
+              </span>
+            </h2>
           </div>
           <p>
             THE PROJECTS THAT
@@ -893,11 +1111,12 @@ export default function Wrapped() {
           </div>
         </div>
 
-        <div className="repo-list">
+        <div className="repo-list" data-reveal>
           {top5Repos.length > 0 ? (
             top5Repos.map((repo, index) => (
               <a
-                className="repo-row"
+                className={`repo-row${index === 0 ? " is-champion" : ""}`}
+                style={{ "--row-delay": `${((top5Repos.length - 1 - index) * 0.28).toFixed(2)}s` } as CSSProperties}
                 key={repo.name}
                 href={`https://github.com/${userLogin}/${repo.name}`}
                 target="_blank"
@@ -938,19 +1157,23 @@ export default function Wrapped() {
           )}
         </div>
 
-        <div className="impact-grid">
+        <div className="impact-grid" data-reveal>
           <div>
             <span>
               <StarFillIcon size={12} /> TOTAL STARS EARNED
             </span>
-            <strong>{totalStarsEarned.toLocaleString()}</strong>
+            <strong>
+              <CountUp value={totalStarsEarned} active={impactActive} />
+            </strong>
             <small>ACROSS ALL REPOSITORIES</small>
           </div>
           <div>
             <span>
               <GitPullRequestIcon size={12} /> PULL REQUESTS
             </span>
-            <strong>{totalPRs.toLocaleString()}</strong>
+            <strong>
+              <CountUp value={totalPRs} active={impactActive} duration={1600} />
+            </strong>
             <small>OPENED + MERGED</small>
           </div>
           <blockquote>
@@ -960,8 +1183,10 @@ export default function Wrapped() {
           </blockquote>
         </div>
       </section>
+        </div>
 
-      <section className="share-section">
+        <div className={`story-slide story-slide-share${slide === 3 ? " is-active" : ""}`}>
+      <section className="share-section" data-reveal>
         <div className="share-noise" />
         <div className="share-octocats" aria-hidden="true">
           <div className="share-octocat-stickers">
@@ -986,9 +1211,14 @@ export default function Wrapped() {
           <GitBranchIcon size={13} /> 04 / THAT&rsquo;S A WRAP
         </span>
         <h2>
-          YOUR YEAR.
-          <br />
-          <span>ONE FRAME.</span>
+          <span className="h-mask">
+            <span>YOUR YEAR.</span>
+          </span>
+          <span className="h-mask">
+            <span className="accent" style={{ animationDelay: "0.14s" }}>
+              ONE FRAME.
+            </span>
+          </span>
         </h2>
         <p>
           Built things. Broke things. Learned everything.
@@ -1016,6 +1246,9 @@ export default function Wrapped() {
         <span>UNOFFICIAL. BUILT FOR THE COMMUNITY.</span>
         <a href="#top">BACK TO TOP &uarr;</a>
       </footer>
+        </div>
+        </div>
+      </div>
 
       {notice && (
         <div className="toast" role="status">
