@@ -321,6 +321,7 @@ main {
   align-items: flex-end;
   justify-content: space-between;
   margin-bottom: 55px;
+  position: relative;
 }
 
 .section-heading h2 {
@@ -346,6 +347,20 @@ main {
   text-align: right;
   margin: 0;
 }
+
+.slide-octocats {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.slide-octocats-story .octocat-sticker:nth-child(1) { right: 240px; bottom: 6px; width: 74px; height: 74px; }
+
+.slide-octocats-languages .octocat-sticker:nth-child(1) { right: 292px; top: -4px; width: 62px; height: 62px; }
+.slide-octocats-languages .octocat-sticker:nth-child(2) { right: 228px; bottom: -6px; width: 56px; height: 56px; }
+
+.slide-octocats-repos .octocat-sticker:nth-child(1) { right: 284px; top: 0; width: 64px; height: 64px; }
+.slide-octocats-repos .octocat-sticker:nth-child(2) { right: 206px; bottom: 0; width: 56px; height: 56px; }
 
 .profile-pill {
   display: flex;
@@ -1088,6 +1103,27 @@ footer a {
   }
 }
 
+@keyframes octocat-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg) scale(1);
+  }
+  50% {
+    transform: translateY(-7px) rotate(3deg) scale(1.04);
+  }
+}
+
+.octocat-sticker {
+  position: absolute;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.32))
+    drop-shadow(0 10px 12px rgba(0, 0, 0, 0.42));
+  animation: octocat-bob 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
 @keyframes flame-pulse {
   0%,
   100% {
@@ -1179,19 +1215,16 @@ footer a {
 .hero-octocat-ring {
   width: 50px;
   height: 50px;
-  border-radius: 50%;
-  background: #f4f3ef;
-  border: 2px solid var(--lime);
   display: grid;
   place-items: center;
-  overflow: hidden;
   flex-shrink: 0;
 }
 
 .hero-octocat-ring img {
-  width: 44px;
-  height: 33px;
+  width: 46px;
+  height: 41px;
   object-fit: contain;
+  filter: drop-shadow(0 0 8px rgba(182, 255, 67, 0.35));
 }
 
 .hero-octocat-meta {
@@ -1212,6 +1245,20 @@ footer a {
   color: #f7f7f3;
   letter-spacing: 0.04em;
 }
+
+.hero-octocat-stickers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero-octocat-ring,
+.hero-octocat-meta {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-octocat-stickers .octocat-sticker { left: -64px; top: -80px; width: 64px; height: 64px; }
 
 .tiles-panel {
   margin-top: -1px;
@@ -1299,31 +1346,60 @@ footer a {
   position: relative;
 }
 
-.share-octocat {
-  width: 84px;
-  height: 84px;
-  border-radius: 50%;
-  background: #f4f3ef;
-  border: 2px solid var(--lime);
+.share-octocats {
+  position: relative;
+  width: 300px;
+  height: 210px;
   display: grid;
   place-items: center;
-  overflow: hidden;
-  margin-bottom: 22px;
-  box-shadow: 0 0 36px rgba(182, 255, 67, 0.2);
+  margin-bottom: 26px;
+}
+
+.share-octocat-stickers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.share-octocat {
+  position: relative;
+  z-index: 1;
+  width: 150px;
+  height: 134px;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 0 22px rgba(182, 255, 67, 0.4));
   animation: octocat-float 4s ease-in-out infinite;
 }
 
 .share-octocat img {
-  width: 74px;
-  height: 56px;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 
+.share-octocat-stickers .octocat-sticker:nth-child(1) { left: 4px; top: 10px; width: 58px; height: 58px; }
+.share-octocat-stickers .octocat-sticker:nth-child(2) { right: 4px; bottom: 8px; width: 56px; height: 56px; }
+
 .octocat-loader {
+  position: relative;
+  width: 250px;
+  height: 200px;
+  margin: 0 auto 10px;
+  display: grid;
+  place-items: center;
+}
+
+.octocat-loader-stickers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.octocat-loader-core {
   position: relative;
   width: 82px;
   height: 82px;
-  margin: 0 auto 24px;
   display: grid;
   place-items: center;
 }
@@ -1341,18 +1417,20 @@ footer a {
 .octocat-loader-inner {
   width: 66px;
   height: 66px;
-  border-radius: 50%;
-  background: #f4f3ef;
   display: grid;
   place-items: center;
-  overflow: hidden;
 }
 
 .octocat-loader-inner img {
-  width: 58px;
-  height: 44px;
+  width: 60px;
+  height: 54px;
   object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(182, 255, 67, 0.35));
 }
+
+.octocat-loader-stickers .octocat-sticker:nth-child(1) { left: 2px; top: 72px; width: 46px; height: 46px; }
+.octocat-loader-stickers .octocat-sticker:nth-child(2) { right: 2px; top: 76px; width: 46px; height: 46px; }
+.octocat-loader-stickers .octocat-sticker:nth-child(3) { left: 102px; bottom: 0; width: 44px; height: 44px; }
 
 /* ---------- RESPONSIVE ---------- */
 @media (max-width: 900px) {
@@ -1371,6 +1449,9 @@ footer a {
     opacity: 0.35;
   }
   .hero-octocat {
+    display: none;
+  }
+  .slide-octocats {
     display: none;
   }
   .stats-grid {
@@ -1454,6 +1535,9 @@ footer a {
   }
   .hero-tiles {
     display: none;
+  }
+  .octocat-loader {
+    transform: scale(0.84);
   }
   .language-row {
     grid-template-columns: 25px 8px 96px 1fr 38px;

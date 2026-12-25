@@ -11,6 +11,7 @@ import {
   Spark,
   TerminalIcon,
 } from '@/components/icons';
+import { CENTER_OCTOCAT, HERO_OCTOCAT } from '@/components/octocats';
 
 const HERO_TILES = Array.from({ length: 84 }, (_, idx) => {
   const hash = (idx * 37 + 13) % 11;
@@ -94,8 +95,11 @@ export default function Home() {
           </p>
         </div>
         <div className="hero-octocat" aria-hidden="true">
+          <div className="hero-octocat-stickers">
+            <img src={HERO_OCTOCAT} alt="" className="octocat-sticker" />
+          </div>
           <div className="hero-octocat-ring">
-            <img src="/octocat_without_bg.gif" alt="" />
+            <img src={CENTER_OCTOCAT} alt="" />
           </div>
           <div className="hero-octocat-meta">
             <small>READY TO UNWRAP</small>

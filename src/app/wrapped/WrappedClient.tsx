@@ -21,14 +21,20 @@ import {
   StarFillIcon,
 } from "@/components/icons";
 import LoadingScreen from "@/components/LoadingScreen";
+import {
+  CENTER_OCTOCAT,
+  LANGUAGES_OCTOCATS,
+  REPOS_OCTOCATS,
+  SHARE_OCTOCATS,
+  SHOWED_UP_OCTOCATS,
+} from "@/components/octocats";
 
 const THEME_LANG_COLORS = ["#b6ff43", "#a58bff", "#ff8a5b", "#5ce1e6", "#2e3945"];
 const TILE_PALETTE = ["#1e222b", "#35531a", "#598f27", "#84cc16", "#b6ff43"];
 const DAYS_OF_WEEK = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 // Octocat stickers used on the downloadable card.
-// Deliberately excludes octocat_without_bg.gif so the bottom octocat is not a repeat of the
-// one already used across the hero / share / loading sections. Uses most octocat images in /public.
+// Uses the octocat images in /public so the card shows the full set of stickers.
 const OCTOCAT_SRCS = [
   "/bouncercat.png",
   "/cherryontop-o-cat.png",
@@ -69,6 +75,107 @@ function loadCanvasImage(src: string, crossOrigin?: string): Promise<HTMLImageEl
     img.onerror = () => resolve(null);
     img.src = src;
   });
+}
+
+// Remove the plain white background connected to the image border, so the octocat
+// blends into the card. Enclosed white details (eyes, highlights) stay intact.
+function stripWhiteBackground(img: HTMLImageElement): HTMLCanvasElement {
+  const w = img.naturalWidth;
+  const h = img.naturalHeight;
+  const off = document.createElement("canvas");
+  off.width = w;
+  off.height = h;
+  const offCtx = off.getContext("2d");
+  if (!offCtx) return off;
+  offCtx.drawImage(img, 0, 0);
+  const imageData = offCtx.getImageData(0, 0, w, h);
+  const data = imageData.data;
+
+  const isWhite = (idx: number) => {
+    const i = idx * 4;
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    return min >= 240 && max - min <= 14;
+  };
+
+  const visited = new Uint8Array(w * h);
+  const stack: number[] = [];
+  const seed = (x: number, y: number) => {
+    if (x < 0 || y < 0 || x >= w || y >= h) return;
+    const idx = y * w + x;
+    if (visited[idx]) return;
+    if (!isWhite(idx)) return;
+    visited[idx] = 1;
+    stack.push(idx);
+  };
+  for (let x = 0; x < w; x++) {
+    seed(x, 0);
+    seed(x, h - 1);
+  }
+  for (let y = 0; y < h; y++) {
+    seed(0, y);
+    seed(w - 1, y);
+  }
+  while (stack.length > 0) {
+    const idx = stack.pop()!;
+    data[idx * 4 + 3] = 0;
+    const x = idx % w;
+    const y = (idx - x) / w;
+    seed(x + 1, y);
+    seed(x - 1, y);
+    seed(x, y + 1);
+    seed(x, y - 1);
+  }
+
+  // Soften the light fringe pixels that touch the removed area.
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const idx = y * w + x;
+      const i = idx * 4;
+      if (data[i + 3] === 0) continue;
+      const touchesClear =
+        (x > 0 && data[(idx - 1) * 4 + 3] === 0) ||
+        (x < w - 1 && data[(idx + 1) * 4 + 3] === 0) ||
+        (y > 0 && data[(idx - w) * 4 + 3] === 0) ||
+        (y < h - 1 && data[(idx + w) * 4 + 3] === 0);
+      if (!touchesClear) continue;
+      const min = Math.min(data[i], data[i + 1], data[i + 2]);
+      if (min > 170) {
+        data[i + 3] = Math.max(0, Math.min(255, Math.round(((255 - min) / 85) * 255)));
+      }
+    }
+  }
+
+  offCtx.putImageData(imageData, 0, 0);
+  return off;
+}
+
+// Shrink a large source image to the sticker size in halving steps, so small
+// stickers stay sharp on the card canvas.
+function downscaleForCanvas(source: HTMLCanvasElement, targetW: number, targetH: number): HTMLCanvasElement {
+  let cur: HTMLCanvasElement = source;
+  let w = source.width;
+  let h = source.height;
+  while (w > targetW * 2 || h > targetH * 2) {
+    const nw = Math.max(1, Math.round(w / 2));
+    const nh = Math.max(1, Math.round(h / 2));
+    if (nw === w && nh === h) break;
+    const step = document.createElement("canvas");
+    step.width = nw;
+    step.height = nh;
+    const stepCtx = step.getContext("2d");
+    if (!stepCtx) break;
+    stepCtx.imageSmoothingEnabled = true;
+    stepCtx.imageSmoothingQuality = "high";
+    stepCtx.drawImage(cur, 0, 0, w, h, 0, 0, nw, nh);
+    cur = step;
+    w = nw;
+    h = nh;
+  }
+  return cur;
 }
 
 export default function Wrapped() {
@@ -190,6 +297,8 @@ export default function Wrapped() {
     canvas.height = 1350;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
 
     const background = ctx.createLinearGradient(0, 0, 1080, 1350);
     background.addColorStop(0, "#10131a");
@@ -357,31 +466,33 @@ export default function Wrapped() {
       languageX += itemWidth;
     });
 
-    // Bottom octocat sticker row — one badge per octocat image from /public
+    // Scattered octocat stickers — each image from /public sits in its own spot on the card
+    const octocatSpots = [
+      { x: 128, y: 576, r: 24, rot: -10 },
+      { x: 426, y: 590, r: 22, rot: 8 },
+      { x: 756, y: 586, r: 22, rot: -5 },
+      { x: 956, y: 584, r: 26, rot: 12 },
+      { x: 140, y: 1240, r: 24, rot: -8 },
+      { x: 380, y: 1244, r: 22, rot: 10 },
+      { x: 770, y: 1135, r: 26, rot: 8 },
+      { x: 945, y: 1190, r: 26, rot: -6 },
+      { x: 660, y: 1248, r: 24, rot: 5 },
+    ];
     if (octocatImgs.length > 0) {
-      const badgeR = 30;
-      const gap = 14;
-      const totalWidth = octocatImgs.length * badgeR * 2 + (octocatImgs.length - 1) * gap;
-      let startX = (1080 - totalWidth) / 2;
-      const centerY = 1240;
-
       octocatImgs.forEach((img, i) => {
-        const cx = startX + i * (badgeR * 2 + gap) + badgeR;
+        const spot = octocatSpots[i % octocatSpots.length];
+        const stickerSize = spot.r * 3.2;
+        const sticker = stripWhiteBackground(img);
 
         ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, centerY, badgeR, 0, Math.PI * 2);
-        ctx.fillStyle = "#f4f3ef";
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = "#b6ff43";
-        ctx.stroke();
-        ctx.clip();
+        ctx.translate(spot.x, spot.y);
+        ctx.rotate((spot.rot * Math.PI) / 180);
 
-        const scale = Math.min((badgeR * 2 - 12) / img.naturalWidth, (badgeR * 2 - 12) / img.naturalHeight);
+        const scale = Math.min(stickerSize / img.naturalWidth, stickerSize / img.naturalHeight);
         const drawW = img.naturalWidth * scale;
         const drawH = img.naturalHeight * scale;
-        ctx.drawImage(img, cx - drawW / 2, centerY - drawH / 2, drawW, drawH);
+        const sharpSticker = downscaleForCanvas(sticker, Math.round(drawW), Math.round(drawH));
+        ctx.drawImage(sharpSticker, -drawW / 2, -drawH / 2, drawW, drawH);
         ctx.restore();
       });
     }
@@ -480,6 +591,20 @@ export default function Wrapped() {
               <GitCommitIcon size={13} /> 01 / THE OUTPUT
             </span>
             <h2>YOU SHOWED UP.</h2>
+          </div>
+          <div className="slide-octocats slide-octocats-story" aria-hidden="true">
+            {SHOWED_UP_OCTOCATS.map((src, i) => (
+              <img
+                key={src}
+                src={src}
+                alt=""
+                className="octocat-sticker"
+                style={{
+                  animationDelay: `${-i * 0.6}s`,
+                  animationDuration: `${(3.2 + i * 0.5).toFixed(2)}s`,
+                }}
+              />
+            ))}
           </div>
           <div className="profile-pill">
             <span className="avatar">
@@ -639,6 +764,20 @@ export default function Wrapped() {
             <br />
             These were your favorite words.
           </p>
+          <div className="slide-octocats slide-octocats-languages" aria-hidden="true">
+            {LANGUAGES_OCTOCATS.map((src, i) => (
+              <img
+                key={src}
+                src={src}
+                alt=""
+                className="octocat-sticker"
+                style={{
+                  animationDelay: `${-i * 0.6}s`,
+                  animationDuration: `${(3.2 + i * 0.5).toFixed(2)}s`,
+                }}
+              />
+            ))}
+          </div>
         </div>
         <div className="language-layout">
           <div className="donut-wrap">
@@ -693,6 +832,20 @@ export default function Wrapped() {
             <br />
             GOT PEOPLE TALKING.
           </p>
+          <div className="slide-octocats slide-octocats-repos" aria-hidden="true">
+            {REPOS_OCTOCATS.map((src, i) => (
+              <img
+                key={src}
+                src={src}
+                alt=""
+                className="octocat-sticker"
+                style={{
+                  animationDelay: `${-i * 0.6}s`,
+                  animationDuration: `${(3.2 + i * 0.5).toFixed(2)}s`,
+                }}
+              />
+            ))}
+          </div>
         </div>
 
         <div className="repo-list">
@@ -765,8 +918,24 @@ export default function Wrapped() {
 
       <section className="share-section">
         <div className="share-noise" />
-        <div className="share-octocat" aria-hidden="true">
-          <img src="/octocat_without_bg.gif" alt="" />
+        <div className="share-octocats" aria-hidden="true">
+          <div className="share-octocat-stickers">
+            {SHARE_OCTOCATS.map((src, i) => (
+              <img
+                key={src}
+                src={src}
+                alt=""
+                className="octocat-sticker"
+                style={{
+                  animationDelay: `${-i * 0.6}s`,
+                  animationDuration: `${(3.2 + i * 0.5).toFixed(2)}s`,
+                }}
+              />
+            ))}
+          </div>
+          <div className="share-octocat">
+            <img src={CENTER_OCTOCAT} alt="" />
+          </div>
         </div>
         <span className="section-kicker">
           <GitBranchIcon size={13} /> 04 / THAT&rsquo;S A WRAP

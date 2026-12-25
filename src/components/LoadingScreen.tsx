@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { GitCommitIcon, GitHubMark } from "./icons";
+import { CENTER_OCTOCAT, LOADER_OCTOCATS } from "./octocats";
 
 interface LoadingScreenProps {
   messages: string[];
@@ -36,9 +37,25 @@ export default function LoadingScreen({ messages }: LoadingScreenProps) {
         <div className="hero-grid" aria-hidden="true" />
         <div className="status-card">
           <div className="octocat-loader" aria-hidden="true">
-            <div className="octocat-loader-ring" />
-            <div className="octocat-loader-inner">
-              <img src="/octocat_without_bg.gif" alt="" />
+            <div className="octocat-loader-stickers">
+              {LOADER_OCTOCATS.map((src, i) => (
+                <img
+                  key={src}
+                  src={src}
+                  alt=""
+                  className="octocat-sticker"
+                  style={{
+                    animationDelay: `${-i * 0.55}s`,
+                    animationDuration: `${(3.2 + i * 0.4).toFixed(2)}s`,
+                  }}
+                />
+              ))}
+            </div>
+            <div className="octocat-loader-core">
+              <div className="octocat-loader-ring" />
+              <div className="octocat-loader-inner">
+                <img src={CENTER_OCTOCAT} alt="" />
+              </div>
             </div>
           </div>
           <div className="status-kicker" style={{ display: "inline-flex", alignItems: "center", gap: "7px" }}>

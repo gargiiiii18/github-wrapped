@@ -111,7 +111,7 @@ const FinalWrappedStory: React.FC<FinalWrappedProps> = ({
             </div>
 
             <img
-              src="octocat_without_bg.gif"
+              src="/octocats/octocat_original.png"
               alt="Center Character"
               className={`w-20 h-20 md:w-24 md:h-24 object-contain rounded-full ${forceDesktop ? 'w-24 h-24' : ''}`}
             />
